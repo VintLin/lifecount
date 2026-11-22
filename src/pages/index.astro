@@ -3,7 +3,15 @@ import LifeCountLayout from "@/layouts/LifeCountLayout.astro";
 import { lifeCountConfig } from "@/data/lifecount";
 import { lifeCountMessages } from "@/i18n/lifecount";
 import { ButtonRoot } from "@starwind-ui/astro/button";
-import { DialogPopup, DialogRoot } from "@starwind-ui/astro/dialog";
+import { DialogClose, DialogPopup, DialogRoot } from "@starwind-ui/astro/dialog";
+import {
+  PopoverClose,
+  PopoverPopup,
+  PopoverPortal,
+  PopoverPositioner,
+  PopoverRoot,
+  PopoverTrigger
+} from "@starwind-ui/astro/popover";
 
 const messages = lifeCountMessages["zh-CN"];
 const canonical = new URL(import.meta.env.BASE_URL, Astro.site).toString();
@@ -144,50 +152,252 @@ const schema = {
             <ButtonRoot type="button" data-lifecount-settings-tab="me" role="tab" aria-selected="true">
               <span data-lifecount-settings-tab-label="me">我</span>
             </ButtonRoot>
+            <ButtonRoot type="button" data-lifecount-settings-tab="typical" role="tab" aria-selected="false">
+              <span data-lifecount-settings-tab-label="typical">典型履历</span>
+            </ButtonRoot>
             <ButtonRoot type="button" data-lifecount-settings-tab="biography" role="tab" aria-selected="false">
               <span data-lifecount-settings-tab-label="biography">名人履历</span>
             </ButtonRoot>
           </div>
-          <ButtonRoot class="lifecount-toolbar-button" type="button" data-lifecount-settings-cancel data-sw-dialog-close aria-label="关闭设置" title="关闭设置">
+          <DialogClose class="lifecount-toolbar-button" data-lifecount-settings-cancel aria-label="关闭设置" title="关闭设置">
             <img class="lifecount-settings-close-icon" src="/lifecount/icons/close.svg" alt="" aria-hidden="true" />
-          </ButtonRoot>
+          </DialogClose>
         </div>
         <div class="lifecount-settings-body">
           <section data-lifecount-settings-panel="me" role="tabpanel">
             <div>
               <h2 id="lifecount-settings-title" class="lifecount-visually-hidden" data-lifecount-settings-title>人生计数设置</h2>
+              <div>
+                <div class="lifecount-settings-grid lifecount-settings-grid-primary">
+                  <label class="lifecount-settings-field">
+                    <span data-personal-birthday-label>出生日期</span>
+                    <input type="date" data-lifecount-birthday />
+                  </label>
+                  <label class="lifecount-settings-field">
+                    <span data-personal-display-age-label>最高年龄</span>
+                    <input type="number" data-lifecount-display-age min="1" max="120" step="1" />
+                  </label>
+                </div>
+                <div class="lifecount-personal-section-heading">
+                  <h3 data-personal-stages-title>人生阶段</h3>
+                  <div class="lifecount-section-actions">
+                    <PopoverRoot class="lifecount-personal-popover">
+                      <PopoverTrigger class="lifecount-header-button lifecount-list-action-button" data-personal-import-template aria-label="导入典型人生阶段" title="导入典型人生阶段"><img class="lifecount-icon-action-image" src="/lifecount/icons/file-input.svg" alt="" aria-hidden="true" /></PopoverTrigger>
+                      <PopoverPortal>
+                        <PopoverPositioner class="lifecount-personal-popover-positioner">
+                        <PopoverPopup class="lifecount-personal-popover-popup" aria-labelledby="personal-stage-template-title">
+                          <div class="lifecount-personal-popover-card">
+                            <div data-personal-template-dialog="stages">
+                              <p class="lifecount-popover-kicker" id="personal-stage-template-title" data-personal-template-dialog-title>导入阶段模板</p>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-import-country-label>国家</span>
+                                <div class="lifecount-select-shell lifecount-custom-select lifecount-personal-select" data-lifecount-custom-select>
+                                  <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
+                                    <span data-personal-import-country-value>选择国家</span>
+                                    <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                  </button>
+                                  <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
+                                  <select class="lifecount-native-select" data-personal-import-country aria-label="选择国家" tabindex="-1" aria-hidden="true"></select>
+                                </div>
+                              </label>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-import-template-label>典型模板</span>
+                                <div class="lifecount-select-shell lifecount-custom-select lifecount-personal-select" data-lifecount-custom-select>
+                                  <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
+                                    <span data-personal-import-template-value>选择典型模板</span>
+                                    <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                  </button>
+                                  <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
+                                  <select class="lifecount-native-select" data-personal-import-template-select aria-label="选择典型模板" tabindex="-1" aria-hidden="true"></select>
+                                </div>
+                              </label>
+                              <div class="lifecount-personal-popover-actions"><PopoverClose class="lifecount-popover-button lifecount-popover-button-secondary" data-personal-modal-cancel>取消</PopoverClose><button class="lifecount-popover-button lifecount-popover-button-primary" type="button" data-personal-template-confirm>导入阶段</button></div>
+                            </div>
+                          </div>
+                        </PopoverPopup>
+                        </PopoverPositioner>
+                      </PopoverPortal>
+                    </PopoverRoot>
+                    <PopoverRoot class="lifecount-personal-popover">
+                      <PopoverTrigger class="lifecount-header-button lifecount-list-action-button" data-personal-add-stage aria-label="添加人生阶段" title="添加人生阶段"><img class="lifecount-icon-action-image" src="/lifecount/icons/plus.svg" alt="" aria-hidden="true" /></PopoverTrigger>
+                      <PopoverPortal>
+                        <PopoverPositioner class="lifecount-personal-popover-positioner">
+                        <PopoverPopup class="lifecount-personal-popover-popup" aria-labelledby="personal-stage-dialog-title">
+                          <div class="lifecount-personal-popover-card">
+                            <div data-personal-stage-dialog>
+                              <p class="lifecount-popover-kicker" id="personal-stage-dialog-title" data-personal-stage-dialog-title>添加阶段</p>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-stage-title-label>阶段名称</span>
+                                <input type="text" data-personal-stage-title placeholder="例如：大学、创业、育儿" />
+                              </label>
+                              <div class="lifecount-popover-date-grid">
+                                <label class="lifecount-settings-field">
+                                  <span data-personal-stage-start-label>开始日期</span>
+                                  <input type="date" data-personal-stage-start />
+                                </label>
+                                <label class="lifecount-settings-field">
+                                  <span data-personal-stage-end-label>结束日期</span>
+                                  <input type="date" data-personal-stage-end />
+                                </label>
+                              </div>
+                              <div class="lifecount-personal-popover-actions"><PopoverClose class="lifecount-popover-button lifecount-popover-button-secondary" data-personal-modal-cancel>取消</PopoverClose><button class="lifecount-popover-button lifecount-popover-button-primary" type="button" data-personal-stage-confirm>添加阶段</button></div>
+                            </div>
+                          </div>
+                        </PopoverPopup>
+                        </PopoverPositioner>
+                      </PopoverPortal>
+                    </PopoverRoot>
+                  </div>
+                </div>
+                <div class="lifecount-personal-empty" data-personal-stage-empty hidden></div>
+                <div class="lifecount-stage-list" data-personal-stage-list></div>
+                <div class="lifecount-personal-section-heading">
+                  <h3 data-personal-events-title>人生事件</h3>
+                  <div class="lifecount-section-actions">
+                    <button class="lifecount-event-visibility-toggle" type="button" data-personal-events-grid-toggle aria-pressed="false" aria-label="显示人生事件注释" title="显示人生事件注释">
+                      <span class="lifecount-switch-track" aria-hidden="true"><span class="lifecount-switch-thumb"></span></span>
+                      <span class="lifecount-visually-hidden" data-personal-events-grid-toggle-label>显示人生事件注释</span>
+                    </button>
+                    <PopoverRoot class="lifecount-personal-popover">
+                      <PopoverTrigger class="lifecount-header-button lifecount-list-action-button" data-personal-import-events aria-label="导入典型人生事件" title="导入典型人生事件"><img class="lifecount-icon-action-image" src="/lifecount/icons/file-input.svg" alt="" aria-hidden="true" /></PopoverTrigger>
+                      <PopoverPortal>
+                        <PopoverPositioner class="lifecount-personal-popover-positioner">
+                        <PopoverPopup class="lifecount-personal-popover-popup" aria-labelledby="personal-event-template-title">
+                          <div class="lifecount-personal-popover-card">
+                            <div data-personal-template-dialog="events">
+                              <p class="lifecount-popover-kicker" id="personal-event-template-title" data-personal-template-dialog-title>导入事件模板</p>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-import-country-label>国家</span>
+                                <div class="lifecount-select-shell lifecount-custom-select lifecount-personal-select" data-lifecount-custom-select>
+                                  <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
+                                    <span data-personal-import-country-value>选择国家</span>
+                                    <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                  </button>
+                                  <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
+                                  <select class="lifecount-native-select" data-personal-import-country aria-label="选择国家" tabindex="-1" aria-hidden="true"></select>
+                                </div>
+                              </label>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-import-template-label>典型模板</span>
+                                <div class="lifecount-select-shell lifecount-custom-select lifecount-personal-select" data-lifecount-custom-select>
+                                  <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
+                                    <span data-personal-import-template-value>选择典型模板</span>
+                                    <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                  </button>
+                                  <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
+                                  <select class="lifecount-native-select" data-personal-import-template-select aria-label="选择典型模板" tabindex="-1" aria-hidden="true"></select>
+                                </div>
+                              </label>
+                              <div class="lifecount-personal-popover-actions"><PopoverClose class="lifecount-popover-button lifecount-popover-button-secondary" data-personal-modal-cancel>取消</PopoverClose><button class="lifecount-popover-button lifecount-popover-button-primary" type="button" data-personal-template-confirm>导入事件</button></div>
+                            </div>
+                          </div>
+                        </PopoverPopup>
+                        </PopoverPositioner>
+                      </PopoverPortal>
+                    </PopoverRoot>
+                    <PopoverRoot class="lifecount-personal-popover">
+                      <PopoverTrigger class="lifecount-header-button lifecount-list-action-button" data-personal-add-event aria-label="添加人生事件" title="添加人生事件"><img class="lifecount-icon-action-image" src="/lifecount/icons/plus.svg" alt="" aria-hidden="true" /></PopoverTrigger>
+                      <PopoverPortal>
+                        <PopoverPositioner class="lifecount-personal-popover-positioner">
+                        <PopoverPopup class="lifecount-personal-popover-popup" aria-labelledby="personal-event-dialog-title">
+                          <div class="lifecount-personal-popover-card">
+                            <div data-personal-event-dialog>
+                              <p class="lifecount-popover-kicker" id="personal-event-dialog-title" data-personal-event-dialog-title>添加事件</p>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-event-title-label>事件名称</span>
+                                <input type="text" data-personal-event-title placeholder="例如：毕业、搬家、重要决定" />
+                              </label>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-event-date-label>发生日期</span>
+                                <input type="date" data-personal-event-date />
+                              </label>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-event-kind-label>事件类型</span>
+                                <div class="lifecount-select-shell lifecount-custom-select lifecount-personal-select" data-lifecount-custom-select>
+                                  <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
+                                    <span data-personal-event-kind-value>回忆</span>
+                                    <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                  </button>
+                                  <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
+                                  <select class="lifecount-native-select" data-personal-event-kind aria-label="选择事件类型" tabindex="-1" aria-hidden="true">
+                                    <option value="memory">回忆</option>
+                                    <option value="turning-point">转折</option>
+                                    <option value="goal">目标锚点</option>
+                                  </select>
+                                </div>
+                              </label>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-event-color-label>主题色</span>
+                                <div class="lifecount-select-shell lifecount-custom-select lifecount-personal-select" data-lifecount-custom-select>
+                                  <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
+                                    <span data-personal-event-color-value>蓝色</span>
+                                    <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                  </button>
+                                  <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
+                                  <select class="lifecount-native-select" data-personal-event-color aria-label="选择事件主题色" tabindex="-1" aria-hidden="true">
+                                    <option value="blue">蓝色</option>
+                                    <option value="cyan">青色</option>
+                                    <option value="green">绿色</option>
+                                    <option value="orange">橙色</option>
+                                    <option value="pink">粉色</option>
+                                    <option value="purple">紫色</option>
+                                    <option value="red">红色</option>
+                                    <option value="sand">沙色</option>
+                                  </select>
+                                </div>
+                              </label>
+                              <label class="lifecount-settings-field">
+                                <span data-personal-event-note-label>简短备注</span>
+                                <textarea data-personal-event-note rows="3" placeholder="补充这件事对你的意义"></textarea>
+                              </label>
+                              <div class="lifecount-personal-popover-actions"><PopoverClose class="lifecount-popover-button lifecount-popover-button-secondary" data-personal-modal-cancel>取消</PopoverClose><button class="lifecount-popover-button lifecount-popover-button-primary" type="button" data-personal-event-confirm>添加事件</button></div>
+                            </div>
+                          </div>
+                        </PopoverPopup>
+                        </PopoverPositioner>
+                      </PopoverPortal>
+                    </PopoverRoot>
+                  </div>
+                </div>
+                <div class="lifecount-event-list" data-personal-event-list></div>
+                <div class="lifecount-personal-empty" data-personal-event-empty hidden></div>
+              </div>
+            </div>
+          </section>
+          <section data-lifecount-settings-panel="typical" role="tabpanel" hidden>
+            <div>
               <div class="lifecount-settings-grid lifecount-settings-grid-secondary">
                 <label class="lifecount-settings-field">
-                  <span data-lifecount-country-field-label>国家</span>
-                  <div class="lifecount-select-shell lifecount-country-select lifecount-custom-select" data-lifecount-custom-select>
+                  <span data-typical-country-label>国家</span>
+                  <div class="lifecount-select-shell lifecount-custom-select" data-lifecount-custom-select>
                     <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
-                      <span data-lifecount-country-value></span>
-                      <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                      <span data-typical-country-value>选择国家</span>
+                      <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                     </button>
                     <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
-                    <select class="lifecount-native-select" data-lifecount-country aria-label="选择国家" tabindex="-1" aria-hidden="true"></select>
+                    <select class="lifecount-native-select" data-typical-country aria-label="选择典型履历国家" tabindex="-1" aria-hidden="true"></select>
                   </div>
                 </label>
                 <label class="lifecount-settings-field">
-                  <span data-lifecount-preset-field-label>模板</span>
-                  <div class="lifecount-select-shell lifecount-preset-select lifecount-custom-select" data-lifecount-custom-select>
+                  <span data-typical-preset-label>模板</span>
+                  <div class="lifecount-select-shell lifecount-custom-select" data-lifecount-custom-select>
                     <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
-                      <span data-lifecount-preset-value></span>
-                      <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                      <span data-typical-preset-value>选择典型模板</span>
+                      <svg class="lifecount-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                     </button>
                     <div class="lifecount-select-menu" data-lifecount-select-menu role="listbox" hidden></div>
-                    <select class="lifecount-native-select" data-lifecount-preset aria-label="选择典型人生案例" tabindex="-1" aria-hidden="true"></select>
+                    <select class="lifecount-native-select" data-typical-preset aria-label="选择典型履历模板" tabindex="-1" aria-hidden="true"></select>
                   </div>
                 </label>
               </div>
               <div class="lifecount-settings-grid lifecount-settings-grid-primary">
                 <label class="lifecount-settings-field">
-                  <span data-lifecount-birthday-label>出生日期</span>
-                  <input type="date" data-lifecount-birthday required />
+                  <span data-typical-birthday-label>出生日期</span>
+                  <input type="date" data-typical-birthday disabled />
                 </label>
                 <label class="lifecount-settings-field">
-                  <span data-lifecount-display-age-label>最高年龄</span>
-                  <input type="number" data-lifecount-display-age min="1" max="120" step="1" required />
+                  <span data-typical-display-age-label>最高年龄</span>
+                  <input type="number" data-typical-display-age min="1" max="120" step="1" required />
                 </label>
               </div>
               <div class="lifecount-settings-icon-actions">
@@ -200,7 +410,29 @@ const schema = {
                   <span class="lifecount-visually-hidden" data-lifecount-celebrity-label>名人</span>
                 </ButtonRoot>
               </div>
-              <div class="lifecount-stage-list" data-lifecount-stage-list></div>
+              <div class="lifecount-typical-settings-list">
+                <div class="lifecount-typical-settings-item">
+                  <span data-typical-stage-toggle-label>典型阶段</span>
+                  <ButtonRoot class="lifecount-event-visibility-toggle" type="button" data-lifecount-typical-stage-toggle aria-pressed="false" aria-label="显示典型阶段" title="显示典型阶段">
+                    <span class="lifecount-switch-track" aria-hidden="true"><span class="lifecount-switch-thumb"></span></span>
+                  </ButtonRoot>
+                </div>
+                <div class="lifecount-stage-list lifecount-typical-list" data-typical-stage-list></div>
+                <div class="lifecount-typical-settings-item">
+                  <span data-typical-events-toggle-label>典型事件</span>
+                  <ButtonRoot class="lifecount-event-visibility-toggle" type="button" data-lifecount-typical-events-toggle aria-pressed="false" aria-label="显示典型事件" title="显示典型事件">
+                    <span class="lifecount-switch-track" aria-hidden="true"><span class="lifecount-switch-thumb"></span></span>
+                  </ButtonRoot>
+                </div>
+                <div class="lifecount-event-list lifecount-typical-list" data-typical-event-list></div>
+                <div class="lifecount-typical-settings-item">
+                  <span data-typical-celebrity-toggle-label>名人诞辰</span>
+                  <ButtonRoot class="lifecount-event-visibility-toggle" type="button" data-lifecount-typical-celebrity-toggle aria-pressed="false" aria-label="显示名人诞辰" title="显示名人诞辰">
+                    <span class="lifecount-switch-track" aria-hidden="true"><span class="lifecount-switch-thumb"></span></span>
+                  </ButtonRoot>
+                </div>
+                <div class="lifecount-event-list lifecount-typical-list" data-typical-list="celebrity"></div>
+              </div>
             </div>
           </section>
           <section data-lifecount-settings-panel="biography" role="tabpanel" hidden>
@@ -225,9 +457,27 @@ const schema = {
                 <input type="number" data-lifecount-biography-display-age min="1" max="120" step="1" required />
               </label>
             </div>
-            <div class="lifecount-stage-list" data-lifecount-biography-stage-list></div>
+            <div class="lifecount-typical-list-heading">人生阶段</div>
+            <div class="lifecount-stage-list lifecount-typical-list" data-lifecount-biography-stage-list></div>
+            <div class="lifecount-typical-list-heading">人生事件</div>
+            <div class="lifecount-event-list lifecount-typical-list" data-lifecount-biography-event-list></div>
+            <ButtonRoot class="lifecount-toolbar-button lifecount-annotation-toggle" type="button" data-biography-compare-age-toggle aria-pressed="false" aria-label="标出我的当前年龄" title="标出我的当前年龄">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              <span class="lifecount-visually-hidden" data-biography-compare-age-label>标出我的当前年龄</span>
+            </ButtonRoot>
           </section>
         </div>
+        <footer class="lifecount-settings-footer">
+          <ButtonRoot class="lifecount-header-button lifecount-settings-footer-button" type="button" data-personal-export aria-label="导出备份" title="导出备份">
+            <img src="/lifecount/icons/download.svg" alt="" aria-hidden="true" />
+            <span class="lifecount-visually-hidden" data-personal-export-label>导出备份</span>
+          </ButtonRoot>
+          <ButtonRoot class="lifecount-header-button lifecount-settings-footer-button" type="button" data-personal-import aria-label="导入备份" title="导入备份">
+            <img src="/lifecount/icons/upload.svg" alt="" aria-hidden="true" />
+            <span class="lifecount-visually-hidden" data-personal-import-label>导入备份</span>
+          </ButtonRoot>
+          <input type="file" data-personal-import-file accept="application/json,.json" hidden />
+        </footer>
       </DialogPopup>
     </DialogRoot>
 
@@ -254,6 +504,9 @@ const schema = {
     --life-purple: #dfcfff;
     --life-red: #ffc3bb;
     --life-sand: #ffcf97;
+    --lifecount-personal-event-color: color-mix(in srgb, #6680a8 58%, #000);
+    --lifecount-typical-event-color: color-mix(in srgb, #a47b45 52%, #000);
+    --lifecount-biography-event-color: color-mix(in srgb, #8a6caa 52%, #000);
     --lifecount-content-max-width: 42rem;
     --lifecount-control-radius: 0.75rem;
     --lifecount-control-font-size: 0.875rem;
@@ -322,6 +575,12 @@ const schema = {
   }
 
   .lifecount-header-button svg {
+    display: inline-flex;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .lifecount-header-button img {
     display: inline-flex;
     width: 1rem;
     height: 1rem;
@@ -870,16 +1129,16 @@ const schema = {
   .lifecount-cell-popover {
     position: absolute;
     z-index: 7;
-    width: min(15rem, calc(100% - 1rem));
+    width: min(18rem, calc(100% - 1rem));
     box-sizing: border-box;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--fg-strong) 18%, transparent);
-    border-radius: 0.55rem;
-    background: color-mix(in srgb, var(--bg) 96%, var(--fg-strong));
+    padding: 0.9rem 1rem;
+    border: 1px solid color-mix(in srgb, #000 14%, transparent);
+    border-radius: 0.9rem;
+    background: #fff;
     color: var(--fg-strong);
-    box-shadow: 0 0.7rem 2rem color-mix(in srgb, var(--fg-strong) 18%, transparent);
-    font-size: 0.72rem;
-    line-height: 1.45;
+    box-shadow: 0 1rem 3rem color-mix(in srgb, #000 16%, transparent);
+    font-size: 0.78rem;
+    line-height: 1.5;
     pointer-events: auto;
   }
 
@@ -893,26 +1152,31 @@ const schema = {
   }
 
   .lifecount-cell-popover h3 {
-    font-size: 0.78rem;
-    font-weight: 650;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .lifecount-cell-popover-kicker {
-    margin-bottom: 0.12rem;
-    color: var(--fg-muted);
+    margin: 0 0 0.15rem;
+    color: #78716c;
+    font-family: "DM Mono", "SFMono-Regular", Consolas, monospace;
     font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
   }
 
   .lifecount-cell-popover dl {
     display: grid;
-    gap: 0.22rem;
-    margin: 0.55rem 0 0;
+    gap: 0.35rem;
+    margin: 0.65rem 0 0;
   }
 
   .lifecount-cell-popover dl div {
     display: grid;
-    grid-template-columns: 3.2rem minmax(0, 1fr);
-    gap: 0.4rem;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 0.55rem;
   }
 
   .lifecount-cell-popover dt {
@@ -927,16 +1191,17 @@ const schema = {
 
   .lifecount-cell-popover-events {
     display: grid;
-    gap: 0.3rem;
-    margin-top: 0.55rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid color-mix(in srgb, var(--fg-muted) 18%, transparent);
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid #e7e5e4;
   }
 
   .lifecount-cell-popover-event {
-    display: flex;
+    display: grid;
+    gap: 0.12rem;
     align-items: flex-start;
-    gap: 0.3rem;
+    padding: 0.25rem 0;
   }
 
   .lifecount-cell-popover-event strong {
@@ -944,13 +1209,61 @@ const schema = {
   }
 
   .lifecount-cell-popover-event-detail {
-    color: var(--fg-muted);
+    color: #78716c;
     font-size: 0.65rem;
+  }
+
+  .lifecount-cell-popover .lifecount-stage-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+
+  .lifecount-cell-popover .lifecount-secondary-action {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border: 0;
+    border-radius: 0.7rem;
+    padding: 0.4rem 0.35rem;
+    background: #f5f4f3;
+    color: #44403c;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .lifecount-cell-popover-button-icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+  }
+
+  .lifecount-cell-popover .lifecount-secondary-action:hover,
+  .lifecount-cell-popover .lifecount-secondary-action:focus-visible {
+    background: #e7e5e4;
+    outline: 0;
   }
 
   .lifecount-annotation-group {
     position: absolute;
     inset: 0;
+  }
+
+  .lifecount-personal-event-annotation {
+    --lifecount-annotation-color: var(--lifecount-personal-event-color);
+  }
+
+  .lifecount-event-annotation {
+    --lifecount-annotation-color: var(--lifecount-typical-event-color);
+  }
+
+  .lifecount-biography-event-annotation,
+  .lifecount-celebrity-annotation {
+    --lifecount-annotation-color: var(--lifecount-biography-event-color);
   }
 
   .lifecount-stage-pin {
@@ -964,11 +1277,25 @@ const schema = {
     transform: translate(-50%, -50%);
   }
 
+  .lifecount-personal-event-annotation .lifecount-stage-pin,
+  .lifecount-event-annotation .lifecount-stage-pin,
+  .lifecount-biography-event-annotation .lifecount-stage-pin,
+  .lifecount-celebrity-annotation .lifecount-stage-pin {
+    border-color: var(--lifecount-annotation-color);
+  }
+
   .lifecount-connector {
     position: absolute;
     height: var(--lifecount-annotation-stroke);
     background: var(--fg-strong);
     transform-origin: left center;
+  }
+
+  .lifecount-personal-event-annotation .lifecount-connector,
+  .lifecount-event-annotation .lifecount-connector,
+  .lifecount-biography-event-annotation .lifecount-connector,
+  .lifecount-celebrity-annotation .lifecount-connector {
+    background: var(--lifecount-annotation-color);
   }
 
   .lifecount-annotation-text {
@@ -981,6 +1308,20 @@ const schema = {
     line-height: 1.5;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  .lifecount-personal-event-annotation .lifecount-annotation-text,
+  .lifecount-event-annotation .lifecount-annotation-text,
+  .lifecount-biography-event-annotation .lifecount-annotation-text,
+  .lifecount-celebrity-annotation .lifecount-annotation-text {
+    color: var(--lifecount-annotation-color);
+  }
+
+  .lifecount-personal-event-annotation .lifecount-annotation-text > span,
+  .lifecount-event-annotation .lifecount-annotation-text > span,
+  .lifecount-biography-event-annotation .lifecount-annotation-text > span,
+  .lifecount-celebrity-annotation .lifecount-annotation-text > span {
+    color: color-mix(in srgb, var(--lifecount-annotation-color) 72%, var(--fg-muted));
   }
 
   .lifecount-annotation-text strong {
@@ -999,6 +1340,14 @@ const schema = {
 
   .lifecount-annotation-text-left:has(.lifecount-source-link) > span {
     padding-right: 1.2rem;
+  }
+
+  .lifecount-personal-event-annotation .lifecount-annotation-text-left {
+    transform: translateX(-1.2rem);
+  }
+
+  .lifecount-personal-event-annotation .lifecount-annotation-text-right {
+    transform: translateX(1.2rem);
   }
 
   .lifecount-annotation-text > span {
@@ -1032,6 +1381,13 @@ const schema = {
     cursor: pointer;
     pointer-events: auto;
     transform: translate(-50%, -50%);
+  }
+
+  .lifecount-personal-event-annotation .lifecount-annotation-dot,
+  .lifecount-event-annotation .lifecount-annotation-dot,
+  .lifecount-biography-event-annotation .lifecount-annotation-dot,
+  .lifecount-celebrity-annotation .lifecount-annotation-dot {
+    background: var(--lifecount-annotation-color);
   }
 
   .lifecount-map-stage[data-annotation-mode="compact"] .lifecount-annotation-text {
@@ -1103,10 +1459,13 @@ const schema = {
   .lifecount-cell:hover,
   .lifecount-cell:focus-visible {
     z-index: 1;
-    transform: scale(1.12);
     border-color: var(--fg-strong);
     outline: 0;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg-strong) 18%, transparent);
+  }
+
+  .lifecount-cell:focus-visible {
+    transform: scale(1.04);
   }
 
   .lifecount-cell[data-status="elapsed"]:hover,
@@ -1207,11 +1566,18 @@ const schema = {
 
   .lifecount-settings-header {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 1rem 1rem 0.75rem;
+    min-height: 0;
+    padding: 0 1rem;
     border-bottom: 1px solid var(--border);
+  }
+
+  .lifecount-settings-header > .lifecount-toolbar-button,
+  .lifecount-settings-tabs {
+    margin-block: 5px;
   }
 
   .lifecount-settings-tabs {
@@ -1246,7 +1612,9 @@ const schema = {
   }
 
   .lifecount-settings-body {
-    height: calc(100% - 4.25rem);
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
     padding: 1rem;
@@ -1448,7 +1816,9 @@ const schema = {
     height: min(46rem, calc(100vh - 5rem));
     max-height: none;
     padding: 0;
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
     border: 1px solid rgb(255 255 255 / 0.78);
     border-radius: 0.85rem;
     background: linear-gradient(
@@ -1467,6 +1837,10 @@ const schema = {
     transform: none;
   }
 
+  .lifecount-settings-dialog[hidden] {
+    display: none !important;
+  }
+
   .lifecount-settings-dialog::backdrop {
     background: transparent;
   }
@@ -1479,6 +1853,7 @@ const schema = {
     display: block;
     width: 1rem;
     height: 1rem;
+    pointer-events: none;
   }
 
   .lifecount-settings-field {
@@ -1589,6 +1964,483 @@ const schema = {
     color: #000;
   }
 
+  .lifecount-settings-footer {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: .45rem;
+    padding: 0 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .lifecount-secondary-action,
+  .lifecount-inline-action,
+  .lifecount-stage-actions button,
+  .lifecount-event-actions button {
+    border: 1px solid color-mix(in srgb, #000 14%, transparent);
+    border-radius: .55rem;
+    padding: .35rem .55rem;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: .75rem;
+    cursor: pointer;
+  }
+
+  .lifecount-settings-footer-button {
+    margin-block: 5px;
+  }
+
+  .lifecount-settings-dialog .lifecount-settings-footer-button,
+  .lifecount-settings-dialog .lifecount-list-action-button {
+    background: var(--header-control-bg);
+    color: var(--header-control-fg);
+  }
+
+  .lifecount-settings-dialog .lifecount-settings-footer-button:hover,
+  .lifecount-settings-dialog .lifecount-settings-footer-button:focus-visible,
+  .lifecount-settings-dialog .lifecount-list-action-button:hover,
+  .lifecount-settings-dialog .lifecount-list-action-button:focus-visible {
+    background: var(--header-control-hover-bg);
+    color: var(--header-control-hover-fg);
+  }
+
+  .lifecount-personal-section-heading {
+    display: flex;
+    box-sizing: border-box;
+    min-height: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin: 1rem 0 .45rem;
+  }
+
+  .lifecount-personal-section-heading h3 {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .lifecount-section-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+
+  .lifecount-settings-icon-actions {
+    display: none;
+  }
+
+  .lifecount-typical-settings-list {
+    display: grid;
+    gap: .45rem;
+    margin-top: .75rem;
+  }
+
+  .lifecount-typical-settings-item {
+    display: flex;
+    box-sizing: border-box;
+    min-height: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 0;
+    border: 0;
+    color: var(--fg-strong);
+    font-size: .8rem;
+    font-weight: 500;
+  }
+
+  .lifecount-typical-list {
+    margin: .15rem 0 .55rem;
+  }
+
+  .lifecount-typical-list-heading {
+    display: flex;
+    box-sizing: border-box;
+    min-height: 2rem;
+    height: 2rem;
+    align-items: center;
+    margin: 1rem 0 .45rem;
+    color: var(--fg-strong);
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .lifecount-event-visibility-toggle {
+    display: inline-grid;
+    width: 2.15rem;
+    height: 1.35rem;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .lifecount-switch-track {
+    display: flex;
+    width: 2rem;
+    height: 1.1rem;
+    align-items: center;
+    padding: .12rem;
+    border: 1px solid color-mix(in srgb, #000 18%, transparent);
+    border-radius: 999px;
+    background: #e7e5e4;
+    transition: background 140ms ease, border-color 140ms ease;
+  }
+
+  .lifecount-switch-thumb {
+    display: block;
+    width: .78rem;
+    height: .78rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+    transition: transform 140ms ease;
+  }
+
+  .lifecount-event-visibility-toggle[aria-pressed="true"] .lifecount-switch-track {
+    border-color: #111;
+    background: #111;
+  }
+
+  .lifecount-event-visibility-toggle[aria-pressed="true"] .lifecount-switch-thumb {
+    transform: translateX(.85rem);
+  }
+
+  .lifecount-event-visibility-toggle:focus-visible {
+    outline: 2px solid color-mix(in srgb, #000 28%, transparent);
+    outline-offset: 2px;
+  }
+
+  .lifecount-personal-popover {
+    display: inline-flex;
+  }
+
+  .lifecount-icon-action-image {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .lifecount-personal-popover-positioner {
+    position: fixed !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 50% !important;
+    z-index: 60;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .lifecount-personal-popover-positioner[data-state="closed"] {
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .lifecount-personal-popover-popup {
+    width: min(22rem, calc(100vw - 2rem));
+    max-height: min(80vh, var(--sw-floating-available-height, 80vh));
+    overflow: visible;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .lifecount-personal-popover-card {
+    display: grid;
+    gap: .75rem;
+    padding: 1.05rem;
+    border: 1px solid color-mix(in srgb, #000 14%, transparent);
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 1rem 3rem color-mix(in srgb, #000 16%, transparent);
+  }
+
+  .lifecount-personal-popover-card > div {
+    display: grid;
+    gap: .75rem;
+  }
+
+  .lifecount-personal-popover-card h3 {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .lifecount-popover-kicker {
+    margin: 0;
+    color: #78716c;
+    font-family: "DM Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: .62rem;
+    letter-spacing: .08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .lifecount-popover-date-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+  }
+
+  .lifecount-personal-popover-card .lifecount-settings-field input,
+  .lifecount-personal-popover-card .lifecount-settings-field textarea {
+    border: 1px solid #e7e5e4;
+    border-radius: .7rem;
+    background: #fafaf9;
+    color: #171717;
+    transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+  }
+
+  .lifecount-personal-popover-card .lifecount-settings-field textarea {
+    min-height: 4.5rem;
+    padding: .55rem .6rem;
+    resize: vertical;
+    font: inherit;
+    font-size: .82rem;
+    line-height: 1.45;
+  }
+
+  .lifecount-personal-popover-card .lifecount-settings-field input:hover,
+  .lifecount-personal-popover-card .lifecount-settings-field input:focus-visible,
+  .lifecount-personal-popover-card .lifecount-settings-field textarea:hover,
+  .lifecount-personal-popover-card .lifecount-settings-field textarea:focus-visible {
+    border-color: #a8a29e;
+    background: #fff;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgb(28 25 23 / 0.08);
+  }
+
+  .lifecount-personal-popover-card .lifecount-select-shell {
+    width: 100%;
+  }
+
+  .lifecount-personal-popover-card .lifecount-select-trigger {
+    height: 2.35rem;
+    border: 1px solid #e7e5e4;
+    border-radius: .7rem;
+    background: #fafaf9;
+    color: #171717;
+  }
+
+  .lifecount-personal-popover-card .lifecount-select-trigger:hover,
+  .lifecount-personal-popover-card .lifecount-select-trigger:focus-visible {
+    background: #fff;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgb(28 25 23 / 0.08);
+  }
+
+  .lifecount-personal-popover-card .lifecount-select-menu {
+    width: 100%;
+    max-width: none;
+    background: #fff;
+    box-shadow: 0 .8rem 1.8rem rgb(28 25 23 / 0.14);
+    color: #171717;
+  }
+
+  .lifecount-personal-select .lifecount-select-menu {
+    position: absolute;
+    top: calc(100% + .4rem);
+    right: 0;
+    left: auto;
+    z-index: 80;
+  }
+
+  .lifecount-personal-popover-card .lifecount-select-option {
+    border-radius: .55rem;
+    font-size: .8rem;
+  }
+
+  .lifecount-personal-popover-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-top: .25rem;
+  }
+
+  .lifecount-personal-popover-actions button {
+    min-height: 2.25rem;
+    border: 1px solid color-mix(in srgb, #000 14%, transparent);
+    border-radius: .7rem;
+    padding: .4rem .65rem;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: .78rem;
+    cursor: pointer;
+  }
+
+  .lifecount-personal-popover-actions .lifecount-popover-button-secondary:hover,
+  .lifecount-personal-popover-actions .lifecount-popover-button-secondary:focus-visible {
+    background: #f5f5f4;
+    outline: 0;
+  }
+
+  .lifecount-personal-popover-actions .lifecount-popover-button-primary {
+    background: #000;
+    color: #fff;
+  }
+
+  .lifecount-personal-popover-actions .lifecount-popover-button-primary:hover,
+  .lifecount-personal-popover-actions .lifecount-popover-button-primary:focus-visible {
+    background: #292524;
+    outline: 0;
+  }
+
+  .lifecount-personal-empty {
+    margin: .5rem 0;
+    padding: .7rem;
+    border: 1px dashed color-mix(in srgb, #000 18%, transparent);
+    border-radius: .65rem;
+    color: #555;
+    font-size: .75rem;
+    line-height: 1.5;
+  }
+
+  .lifecount-stage-row,
+  .lifecount-event-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  .lifecount-stage-row {
+    padding-inline: 0;
+    border-inline: 0;
+  }
+
+  .lifecount-stage-row .lifecount-stage-dot {
+    width: .65rem;
+    height: .65rem;
+  }
+
+  .lifecount-event-row {
+    padding-inline: 0;
+  }
+
+  .lifecount-personal-stage-row {
+    padding-inline: 0;
+  }
+
+  .lifecount-stage-actions,
+  .lifecount-event-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .3rem;
+    align-items: center;
+  }
+
+  .lifecount-stage-actions button,
+  .lifecount-event-actions button {
+    min-width: 3rem;
+  }
+
+  .lifecount-list-action-button {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    min-width: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lifecount-control-radius);
+    background: var(--header-control-bg);
+    color: var(--header-control-fg);
+  }
+
+  .lifecount-stage-actions .lifecount-list-action-button,
+  .lifecount-event-actions .lifecount-list-action-button {
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lifecount-control-radius);
+    background: var(--header-control-bg);
+    color: var(--header-control-fg);
+  }
+
+  .lifecount-stage-actions .lifecount-list-action-button:hover,
+  .lifecount-stage-actions .lifecount-list-action-button:focus-visible,
+  .lifecount-event-actions .lifecount-list-action-button:hover,
+  .lifecount-event-actions .lifecount-list-action-button:focus-visible {
+    border: 0;
+    background: var(--header-control-hover-bg);
+    color: var(--header-control-hover-fg);
+  }
+
+  .lifecount-event-list {
+    display: grid;
+    gap: .35rem;
+  }
+
+  .lifecount-event-row {
+    grid-template-columns: .5rem minmax(0, 1fr) auto;
+    min-height: 2.8rem;
+    padding: .45rem 0;
+    border-inline: 0;
+    border-left: 0;
+    border-bottom: 1px solid color-mix(in srgb, #000 8%, transparent);
+  }
+
+  .lifecount-event-row .lifecount-stage-dot {
+    width: .65rem;
+    height: .65rem;
+  }
+
+  .lifecount-event-copy {
+    display: grid;
+    gap: .12rem;
+    min-width: 0;
+  }
+
+  .lifecount-event-copy strong {
+    color: var(--fg-strong);
+    font-size: .85rem;
+    font-weight: 500;
+  }
+
+  .lifecount-event-copy span {
+    color: var(--fg-muted);
+    font-family: "DM Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: .7rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .lifecount-event-copy strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lifecount-cell[data-biography-compare-age="true"] {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .lifecount-map-empty {
+    display: grid;
+    min-height: 14rem;
+    place-items: center;
+    padding: 2rem;
+    color: var(--fg-muted);
+    font-size: .85rem;
+    text-align: center;
+  }
+
+
   @media (max-width: 375px) {
     [data-immersive] .lifecount-header-actions { gap: .2rem; }
     [data-immersive] .lifecount-unit-select:has(button:disabled) { width: auto; min-width: 0; }
@@ -1596,6 +2448,18 @@ const schema = {
   }
 
   @media (max-width: 640px) {
+
+    .lifecount-cell-popover {
+      position: fixed;
+      top: auto !important;
+      right: .75rem;
+      bottom: .75rem;
+      left: .75rem !important;
+      width: auto;
+      max-height: min(52vh, 28rem);
+      overflow: auto;
+      border-radius: 1rem;
+    }
 
     .lifecount-header-meta {
       align-items: flex-start;

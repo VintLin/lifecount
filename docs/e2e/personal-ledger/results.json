@@ -1,0 +1,88 @@
+{
+  "results": [
+    {
+      "name": "new personal profile starts empty",
+      "pass": true
+    },
+    {
+      "name": "profile unlocks personal grid",
+      "pass": true
+    },
+    {
+      "name": "personal empty states use the shared message surface",
+      "pass": true
+    },
+    {
+      "name": "stage edit and delete use visible controls",
+      "pass": true
+    },
+    {
+      "name": "typical settings have independent country and template selectors",
+      "pass": true
+    },
+    {
+      "name": "typical event switch persists independently",
+      "pass": true
+    },
+    {
+      "name": "special periods are managed by typical events",
+      "pass": true
+    },
+    {
+      "name": "combined annotation toggle hides special periods and typical events",
+      "pass": true
+    },
+    {
+      "name": "typical annotations stay out of personal view",
+      "pass": true
+    },
+    {
+      "name": "typical selector state stays separate from personal records",
+      "pass": true
+    },
+    {
+      "name": "stage import popover exposes country and template",
+      "pass": true
+    },
+    {
+      "name": "stage add popover exposes name and dates",
+      "pass": true
+    },
+    {
+      "name": "event import popover opens",
+      "pass": true
+    },
+    {
+      "name": "event add popover opens",
+      "pass": true
+    },
+    {
+      "name": "personal event persists",
+      "pass": true
+    },
+    {
+      "name": "event visibility uses one title switch",
+      "pass": true
+    },
+    {
+      "name": "event edit and delete use visible controls",
+      "pass": true
+    },
+    {
+      "name": "settings closes after the close button node is replaced",
+      "pass": true
+    },
+    {
+      "name": "settings cleanup and footer layout are applied",
+      "pass": true
+    },
+    {
+      "name": "settings closes and reopens after an open popover",
+      "pass": true
+    },
+    {
+      "name": "biography settings header keeps the shared height",
+      "pass": true
+    }
+  ]
+}
