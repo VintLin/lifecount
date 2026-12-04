@@ -10,6 +10,7 @@
     "check": "astro check",
     "test:logic": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e:personal": "ego-browser nodejs < docs/e2e/personal-ledger/verify.mjs",
+    "test:e2e:visual": "ego-browser nodejs < docs/e2e/lifecount-visual-modes/verify.mjs",
     "deploy:pages": "npm run check && npm run build && gh-pages -d dist --branch gh-pages --dotfiles --nojekyll"
   },
   "dependencies": {

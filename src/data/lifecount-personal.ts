@@ -182,6 +182,14 @@ function readJson(storage: Storage, key: string) {
   }
 }
 
+function writeJson(storage: Storage, key: string, value: unknown) {
+  try {
+    storage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage restrictions should not block the in-memory page.
+  }
+}
+
 function normalizePersonalEventColors(ledger: PersonalLedger) {
   ledger.events = ledger.events.map((event) => ({
     ...event,
@@ -202,7 +210,9 @@ export function readPersonalLedger(storage: Storage, typical: TypicalViewSetting
     const ledger = current as PersonalLedger;
     ledger.eventsVisibleOnGrid ??= false;
     ledger.typical.showTypicalEvents ??= ledger.typical.showStageAnnotations;
-    return normalizePersonalEventColors(ledger);
+    const normalized = normalizePersonalEventColors(ledger);
+    writeJson(storage, PERSONAL_STORAGE_KEY, normalized);
+    return normalized;
   }
 
   const legacy = readJson(storage, LEGACY_STORAGE_KEY);
@@ -225,18 +235,26 @@ export function readPersonalLedger(storage: Storage, typical: TypicalViewSetting
       showTypicalEvents: typeof settings.showTypicalEvents === "boolean" ? settings.showTypicalEvents : typical.showTypicalEvents,
       showCelebrityAnnotations: settings.showCelebrityAnnotations === true
     };
-    storage.setItem(PERSONAL_STORAGE_KEY, JSON.stringify(ledger));
+    writeJson(storage, PERSONAL_STORAGE_KEY, ledger);
     return ledger;
   }
 
   const ledger = createEmptyPersonalLedger(typical);
-  storage.setItem(PERSONAL_STORAGE_KEY, JSON.stringify(ledger));
+  writeJson(storage, PERSONAL_STORAGE_KEY, ledger);
   return ledger;
 }
 
 export function writePersonalLedger(storage: Storage, ledger: PersonalLedger) {
   if (!isPersonalLedger(ledger)) throw new Error("Invalid personal ledger");
   storage.setItem(PERSONAL_STORAGE_KEY, JSON.stringify(normalizePersonalEventColors(ledger)));
+}
+
+export function persistPersonalLedger(storage: Storage, ledger: PersonalLedger) {
+  try {
+    writePersonalLedger(storage, ledger);
+  } catch {
+    // Storage restrictions should not block the in-memory page.
+  }
 }
 
 export function exportPersonalLedger(ledger: PersonalLedger) {

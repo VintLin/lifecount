@@ -34,6 +34,36 @@ try {
   await page.waitForTimeout(150);
   const profile = await page.evaluate(() => JSON.parse(localStorage.getItem("lifecount-personal-v2") || "{}").profile);
   results.push({ name: "profile unlocks personal grid", pass: profile.birthday === "1995-01-01" && profile.displayAge === 85 });
+  await page.evaluate(() => {
+    localStorage.setItem("lifecount-settings-v1", JSON.stringify({ birthday: "2001-01-01", displayAge: 60, locale: "en", unit: "year" }));
+  });
+
+  await page.goto("http://127.0.0.1:4321/lifecount/?lang=en&unit=year");
+  await page.waitForLoadState();
+  const urlOverlay = await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("lifecount-personal-v2") || "{}");
+    return {
+      language: document.querySelector("[data-lifecount-language]")?.value,
+      unit: document.querySelector("[data-lifecount-unit-select]")?.value,
+      birthday: document.querySelector("[data-lifecount-birthday]")?.value,
+      savedLocale: saved.locale,
+      savedUnit: saved.unit,
+      savedBirthday: saved.profile?.birthday,
+      legacyStillPresent: localStorage.getItem("lifecount-settings-v1") !== null
+    };
+  });
+  results.push({ name: "URL preferences overlay canonical state without rewriting it", pass: urlOverlay.language === "en" && urlOverlay.unit === "year" && urlOverlay.birthday === "1995-01-01" && urlOverlay.savedLocale === "zh-CN" && urlOverlay.savedUnit === "week" && urlOverlay.savedBirthday === "1995-01-01" && urlOverlay.legacyStillPresent });
+
+  await page.goto("http://127.0.0.1:4321/lifecount/");
+  await page.waitForLoadState();
+  const restored = await page.evaluate(() => ({
+    language: document.querySelector("[data-lifecount-language]")?.value,
+    unit: document.querySelector("[data-lifecount-unit-select]")?.value,
+    birthday: document.querySelector("[data-lifecount-birthday]")?.value,
+    displayAge: document.querySelector("[data-lifecount-display-age]")?.value
+  }));
+  results.push({ name: "canonical state restores after a refresh", pass: restored.language === "zh-CN" && restored.unit === "week" && restored.birthday === "1995-01-01" && restored.displayAge === "85" });
+  await page.click("button[aria-label=\"人生计数设置\"]", { label: "Reopen personal settings" });
 
   const emptyStates = await page.evaluate(() => ({
     stages: document.querySelector("[data-personal-stage-empty]")?.textContent?.trim(),
@@ -294,7 +324,21 @@ try {
 
   await page.goto("http://127.0.0.1:4321/lifecount/?biography=elon-musk");
   await page.waitForLoadState();
+  const biographyOverlay = await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("lifecount-personal-v2") || "{}");
+    return {
+      biography: document.querySelector("[data-lifecount-biography]")?.value,
+      savedActiveView: saved.activeView,
+      savedBirthday: saved.profile?.birthday
+    };
+  });
+  results.push({ name: "biography URL stays an ephemeral overlay", pass: biographyOverlay.biography === "elon-musk" && biographyOverlay.savedActiveView === "me" && biographyOverlay.savedBirthday === "1995-01-01" });
   await page.click("button[aria-label=\"人生计数设置\"]", { label: "Open biography settings" });
+  await page.fill("[data-lifecount-biography-display-age]", "90");
+  await page.press("[data-lifecount-biography-display-age]", "Tab");
+  await page.waitForTimeout(150);
+  const biographyAge = await page.evaluate(() => JSON.parse(localStorage.getItem("lifecount-personal-v2") || "{}").profile?.displayAge);
+  results.push({ name: "biography age changes use canonical state", pass: biographyAge === 90 });
   const biographyHeader = await page.evaluate(() => document.querySelector(".lifecount-settings-header")?.getBoundingClientRect().height ?? 0);
   results.push({ name: "biography settings header keeps the shared height", pass: biographyHeader === 43 });
 

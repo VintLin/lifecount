@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  createEmptyPersonalLedger,
   exportPersonalLedger,
   isPersonalLedger,
   parsePersonalLedgerBackup,
+  persistPersonalLedger,
+  PERSONAL_STORAGE_KEY,
+  LEGACY_STORAGE_KEY,
   readPersonalLedger,
   type PersonalLedger
 } from "../src/data/lifecount-personal.ts";
@@ -107,6 +111,54 @@ test("legacy settings migrate into an empty personal ledger and typical view", (
   assert.equal(ledger.unit, "month");
   assert.deepEqual(ledger.stages, []);
   assert.equal(isPersonalLedger(JSON.parse(values.get("lifecount-personal-v2") ?? "null")), true);
+});
+
+test("canonical state wins when legacy settings remain present", () => {
+  const typical = {
+    countryId: "cn" as const,
+    presetId: "cn-undergraduate-work",
+    showStageAnnotations: false,
+    showTypicalEvents: false,
+    showCelebrityAnnotations: false
+  };
+  const canonical = createEmptyPersonalLedger(typical);
+  canonical.profile = { birthday: "2000-02-03", displayAge: 90 };
+  canonical.locale = "en";
+  canonical.unit = "year";
+  const values = new Map<string, string>([
+    [PERSONAL_STORAGE_KEY, JSON.stringify(canonical)],
+    [LEGACY_STORAGE_KEY, JSON.stringify({ birthday: "1990-01-01", displayAge: 70, locale: "zh-CN" })]
+  ]);
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value)
+  } as Storage;
+
+  const loaded = readPersonalLedger(storage, typical);
+
+  assert.deepEqual(loaded.profile, canonical.profile);
+  assert.equal(loaded.locale, "en");
+  assert.equal(loaded.unit, "year");
+  assert.deepEqual(JSON.parse(values.get(PERSONAL_STORAGE_KEY) ?? "null").profile, canonical.profile);
+  assert.equal(values.has(LEGACY_STORAGE_KEY), true);
+});
+
+test("persisting state tolerates storage restrictions", () => {
+  const ledger = createEmptyPersonalLedger({
+    countryId: "cn",
+    presetId: "cn-undergraduate-work",
+    showStageAnnotations: false,
+    showTypicalEvents: false,
+    showCelebrityAnnotations: false
+  });
+  const storage = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("storage unavailable");
+    }
+  } as Storage;
+
+  assert.doesNotThrow(() => persistPersonalLedger(storage, ledger));
 });
 
 test("backup parsing accepts a round trip and rejects malformed data", () => {

@@ -29,6 +29,42 @@ export interface VisualModeController {
     update(data: VisualModeData): void;
     destroy(): void;
 }
+
+type VisualRenderer = HourglassRenderer & { retry?: () => void };
+
+function createRenderer(
+    mode: VisualMode,
+    stage: HTMLElement | null,
+    canvas: HTMLCanvasElement | null,
+    showStatus: (state: CandleStatus) => void,
+): VisualRenderer | null {
+    switch (mode) {
+        case "daylight":
+            return stage ? createDaylight(stage) : null;
+        case "bamboo":
+            return stage ? createBamboo(stage) : null;
+        case "tree":
+            return stage ? createTree(stage) : null;
+        case "homebuilding":
+            return stage ? createHomebuilding(stage) : null;
+        case "candle":
+            return canvas
+                ? createCandle(canvas, `${import.meta.env.BASE_URL}images/candle/v4/`, showStatus)
+                : null;
+        case "hourglass":
+            return canvas
+                ? createHourglass(canvas, `${import.meta.env.BASE_URL}images/hourglass-glass.png`)
+                : null;
+        case "grid":
+            return null;
+    }
+}
+
+function destroyRenderer(renderer: VisualRenderer | null) {
+    renderer?.destroy();
+    return null;
+}
+
 export function setupVisualMode(root: HTMLElement, onModeChange: (mode: VisualMode) => void): VisualModeController {
     const trigger = root.querySelector<HTMLButtonElement>("[data-lifecount-visual-trigger]");
     const visualLabel = trigger?.querySelector<HTMLElement>("[data-lifecount-visual-label]");
@@ -42,7 +78,7 @@ export function setupVisualMode(root: HTMLElement, onModeChange: (mode: VisualMo
     const settings = root.querySelector<HTMLDialogElement>("[data-lifecount-settings-dialog]");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let data: VisualModeData | null = null;
-    let renderer: (HourglassRenderer & { retry?: () => void }) | null = null;
+    let renderer: VisualRenderer | null = null;
     let rendererMode: VisualMode | null = null;
     let candleStatus: CandleStatus = "loading";
     const statusNode = root.querySelector<HTMLElement>("[data-lifecount-visual-status]");
@@ -200,27 +236,15 @@ export function setupVisualMode(root: HTMLElement, onModeChange: (mode: VisualMo
             stage?.toggleAttribute("hidden", !active());
             if (stage) stage.dataset.visualMode = next.mode;
             if (rendererMode !== next.mode) {
-                renderer?.destroy(); renderer = null; rendererMode = next.mode;
+                renderer = destroyRenderer(renderer);
+                rendererMode = next.mode;
             }
-            if (active() && canvas && !renderer) {
-                renderer = next.mode === "daylight" && stage
-                    ? createDaylight(stage)
-                    : next.mode === "bamboo" && stage
-                    ? createBamboo(stage)
-                    : next.mode === "tree" && stage
-                    ? createTree(stage)
-                    : next.mode === "homebuilding" && stage
-                    ? createHomebuilding(stage)
-                    : next.mode === "candle"
-                    ? createCandle(canvas, `${import.meta.env.BASE_URL}images/candle/v4/`, showStatus)
-                    : createHourglass(canvas, `${import.meta.env.BASE_URL}images/hourglass-glass.png`);
-            }
+            if (active() && !renderer) renderer = createRenderer(next.mode, stage, canvas, showStatus);
             showStatus(next.mode === "candle" ? candleStatus : "ready");
             if (!active()) {
                 closeMenu();
                 stage?.classList.remove("is-fullscreen");
-                renderer?.destroy();
-                renderer = null;
+                renderer = destroyRenderer(renderer);
                 if (document.fullscreenElement === stage)
                     void document.exitFullscreen();
             }
@@ -232,8 +256,7 @@ export function setupVisualMode(root: HTMLElement, onModeChange: (mode: VisualMo
             root.removeAttribute("data-immersive");
             stage?.classList.remove("is-fullscreen");
             stop();
-            renderer?.destroy();
-            renderer = null;
+            renderer = destroyRenderer(renderer);
             stageObserver.disconnect();
             observer.disconnect();
             retry?.removeEventListener("click", onRetry);

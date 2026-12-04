@@ -13,9 +13,9 @@ import {
   exportPersonalLedger,
   defaultPersonalEventColor,
   parsePersonalLedgerBackup,
+  persistPersonalLedger,
   readPersonalLedger,
   randomPersonalEventColor,
-  writePersonalLedger,
   type PersonalEvent,
   type PersonalLedger
 } from "@/data/lifecount-personal";
@@ -61,64 +61,6 @@ import { animate, hover, motionValue, stagger } from "motion";
 import { createDialog } from "@starwind-ui/runtime/dialog";
 
 const UNITS: LifeUnit[] = ["day", "week", "month", "year"];
-import { VISUAL_MODES } from "@/data/lifecount";
-const PERSISTED_SETTINGS_KEY = "lifecount-settings-v1";
-
-interface PersistedLifeCountSettings {
-  birthday?: string;
-  displayAge?: number;
-  countryId?: LifePresetCountryId;
-  presetId?: string;
-  showStageAnnotations?: boolean;
-  showTypicalEvents?: boolean;
-  showCelebrityAnnotations?: boolean;
-  locale?: LifeCountLocale;
-  unit?: LifeUnit;
-  visualMode?: VisualMode;
-}
-
-function readPersistedSettings(): PersistedLifeCountSettings {
-  try {
-    const value = window.localStorage.getItem(PERSISTED_SETTINGS_KEY);
-    if (!value) return {};
-    const parsed = JSON.parse(value) as PersistedLifeCountSettings;
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-function writePersistedSettings(
-  config: LifeCountConfig,
-  state: LifeCountState
-) {
-  try {
-    window.localStorage.setItem(
-      PERSISTED_SETTINGS_KEY,
-      JSON.stringify({
-        birthday: state.birthday,
-        displayAge: config.displayAge,
-        countryId: state.countryId,
-        presetId: state.presetId,
-        showStageAnnotations: state.showStageAnnotations,
-        showTypicalEvents: state.showTypicalEvents,
-        showCelebrityAnnotations: state.showCelebrityAnnotations,
-        locale: state.locale,
-        unit: state.unit,
-        visualMode: state.visualMode
-      } satisfies PersistedLifeCountSettings)
-    );
-  } catch {
-    // Private browsing or storage restrictions should not block the page.
-  }
-  if (state.ledger) {
-    try {
-      writePersonalLedger(window.localStorage, state.ledger);
-    } catch {
-      // Private browsing or storage restrictions should not block the page.
-    }
-  }
-}
 const COLOR_VARIABLES: Record<LifeColor, string> = {
   blue: "var(--life-blue)",
   cyan: "var(--life-cyan)",
@@ -1243,25 +1185,27 @@ function setupSettings(root: HTMLElement, config: LifeCountConfig, state: LifeCo
     config.displayAge = Number(displayAge.value);
     state.ledger.activeView = "me";
     state.settingsTab = "me";
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   };
   birthday.addEventListener("change", commitProfile);
   displayAge.addEventListener("change", commitProfile);
   biographyDisplayAge.addEventListener("change", () => {
     if (!biographyDisplayAge.validity.valid) return;
-    config.displayAge = Number(biographyDisplayAge.value);
-    writePersistedSettings(config, state);
+    const value = Number(biographyDisplayAge.value);
+    config.displayAge = value;
+    state.ledger.profile.displayAge = value;
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
 }
 
-function setupLanguageSwitcher(root: HTMLElement, config: LifeCountConfig, state: LifeCountState, renderPage: () => void) {
+function setupLanguageSwitcher(root: HTMLElement, state: LifeCountState, renderPage: () => void) {
   root.querySelector<HTMLSelectElement>("[data-lifecount-language]")?.addEventListener("change", (event) => {
     state.locale = resolveLifeCountLocale((event.currentTarget as HTMLSelectElement).value);
     state.ledger.locale = state.locale;
     updateUrl({ lang: state.locale });
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
 }
@@ -1286,7 +1230,7 @@ function setupBiographyControls(root: HTMLElement, config: LifeCountConfig, stat
     state.showCelebrityAnnotations = false;
     state.countryId = validPreset(config, state.presetId).countryId;
     updateUrl({ biography: profile.id });
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   };
   const deactivate = () => {
@@ -1299,7 +1243,7 @@ function setupBiographyControls(root: HTMLElement, config: LifeCountConfig, stat
     state.showStageAnnotations = state.biographyRestoreShowStageAnnotations;
     state.showCelebrityAnnotations = state.biographyRestoreShowCelebrityAnnotations;
     updateUrl({ biography: "" });
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   };
   tabs.forEach((tab) => tab.addEventListener("click", () => {
@@ -1313,7 +1257,7 @@ function setupBiographyControls(root: HTMLElement, config: LifeCountConfig, stat
     state.settingsTab = next === "typical" ? "typical" : "me";
     state.ledger.activeView = next === "typical" ? "typical" : "me";
     state.birthday = state.ledger.profile.birthday || state.birthday;
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   }));
   select.addEventListener("change", () => {
@@ -1334,7 +1278,7 @@ function setupTypicalControls(root: HTMLElement, config: LifeCountConfig, state:
       state.presetId = preset.id;
       state.countryId = preset.countryId;
     }
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   };
 
@@ -1348,7 +1292,7 @@ function setupTypicalControls(root: HTMLElement, config: LifeCountConfig, state:
   });
 }
 
-function setupAnnotationToggles(root: HTMLElement, config: LifeCountConfig, state: LifeCountState, renderPage: () => void) {
+function setupAnnotationToggles(root: HTMLElement, state: LifeCountState, renderPage: () => void) {
   const combinedToggle = root.querySelector<HTMLButtonElement>("[data-lifecount-stage-annotations-toggle]");
   const stageToggle = root.querySelector<HTMLButtonElement>("[data-lifecount-typical-stage-toggle]");
   const typicalEventsToggle = root.querySelector<HTMLButtonElement>("[data-lifecount-typical-events-toggle]");
@@ -1359,25 +1303,25 @@ function setupAnnotationToggles(root: HTMLElement, config: LifeCountConfig, stat
     state.showTypicalEvents = next;
     state.ledger.typical.showStageAnnotations = next;
     state.ledger.typical.showTypicalEvents = next;
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
   stageToggle?.addEventListener("click", () => {
     state.showStageAnnotations = !state.showStageAnnotations;
     state.ledger.typical.showStageAnnotations = state.showStageAnnotations;
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
   typicalEventsToggle?.addEventListener("click", () => {
     state.showTypicalEvents = !state.showTypicalEvents;
     state.ledger.typical.showTypicalEvents = state.showTypicalEvents;
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
   celebrityToggle?.addEventListener("click", () => {
     state.showCelebrityAnnotations = !state.showCelebrityAnnotations;
     state.ledger.typical.showCelebrityAnnotations = state.showCelebrityAnnotations;
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
 }
@@ -1389,7 +1333,7 @@ function setupPersonalControls(
   renderPage: () => void
 ) {
   const persist = () => {
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   };
   root.querySelector<HTMLButtonElement>("[data-personal-events-grid-toggle]")?.addEventListener("click", () => {
@@ -1721,8 +1665,7 @@ function renderDomGrid(
   locale: LifeCountLocale,
   state: LifeCountState,
   countryId: LifePresetCountryId,
-  biography: LifeBiographyProfile | null,
-  config: LifeCountConfig
+  biography: LifeBiographyProfile | null
 ) {
   const map = root.querySelector<HTMLElement>("[data-lifecount-map]");
   if (!map) return;
@@ -1793,7 +1736,7 @@ function renderDomGrid(
   setupDomGridMotion(map, buttons, columns, rows, currentIndex, animateGrid);
 
   renderLifeAnnotations(root, cells, state, countryId, biography);
-  setupCellPopover(root, cells, unit, stages, today, messages, locale, countryId, biography, state, config);
+  setupCellPopover(root, cells, unit, stages, today, messages, locale, countryId, biography, state);
 
   if (map.dataset.keyboardReady !== "true") {
     map.dataset.keyboardReady = "true";
@@ -1840,7 +1783,6 @@ function renderCanvas(
   state: LifeCountState,
   countryId: LifePresetCountryId,
   biography: LifeBiographyProfile | null,
-  config: LifeCountConfig
 ) {
   const map = root.querySelector<HTMLElement>("[data-lifecount-map]");
   if (!map) return;
@@ -2098,7 +2040,7 @@ function renderCanvas(
   });
 
   renderLifeAnnotations(root, cells, state, countryId, biography);
-  setupCellPopover(root, cells, unit, stages, today, messages, locale, countryId, biography, state, config);
+  setupCellPopover(root, cells, unit, stages, today, messages, locale, countryId, biography, state);
 }
 
 function setupCellPopover(
@@ -2112,7 +2054,6 @@ function setupCellPopover(
   countryId: LifePresetCountryId,
   biography: LifeBiographyProfile | null,
   state: LifeCountState,
-  config: LifeCountConfig
 ) {
   const map = root.querySelector<HTMLElement>("[data-lifecount-map]");
   const popover = root.querySelector<HTMLElement>("[data-lifecount-cell-popover]");
@@ -2342,7 +2283,7 @@ function setupCellPopover(
           }
           state.ledger.stages = result.stages;
         }
-        writePersistedSettings(config, state);
+        persistPersonalLedger(window.localStorage, state.ledger);
         root.dispatchEvent(new CustomEvent("lifecount:refresh"));
       });
       stageAction.append(stageButton);
@@ -2357,7 +2298,7 @@ function setupCellPopover(
             return;
           }
           state.ledger.stages = state.ledger.stages.flatMap((item) => item.id === personalStage.id ? [...split] : [item]);
-          writePersistedSettings(config, state);
+          persistPersonalLedger(window.localStorage, state.ledger);
           root.dispatchEvent(new CustomEvent("lifecount:refresh"));
         });
         stageAction.append(splitButton);
@@ -2395,7 +2336,7 @@ function setupCellPopover(
           statusPoint: null,
           showInRail: false
         });
-        writePersistedSettings(config, state);
+        persistPersonalLedger(window.localStorage, state.ledger);
         root.dispatchEvent(new CustomEvent("lifecount:refresh"));
       });
       stageAction.append(addButton);
@@ -3257,9 +3198,9 @@ function render(
     return;
   }
   if (unit === "day" || unit === "week") {
-    renderCanvas(root, cells, unit, stages, today, messages, state.locale, state, preset.countryId, biography, config);
+    renderCanvas(root, cells, unit, stages, today, messages, state.locale, state, preset.countryId, biography);
   } else {
-    renderDomGrid(root, cells, unit, stages, today, messages, state.locale, state, preset.countryId, biography, config);
+    renderDomGrid(root, cells, unit, stages, today, messages, state.locale, state, preset.countryId, biography);
   }
 }
 
@@ -3271,57 +3212,46 @@ export function initLifeCount() {
   if (!config) return;
 
   const url = new URL(window.location.href);
-  const persisted = readPersistedSettings();
   const requestedBiography = biographyById(url.searchParams.get("biography"));
   const defaultPreset = validPreset(config, config.defaultPresetId);
-  const preset = validPreset(
-    config,
-    requestedBiography?.basePresetId ?? defaultPreset.id
-  );
   const ledger = readPersonalLedger(window.localStorage, {
-    countryId: preset.countryId,
-    presetId: preset.id,
-    showStageAnnotations: persisted.showStageAnnotations ?? false,
-    showTypicalEvents: persisted.showTypicalEvents ?? false,
-    showCelebrityAnnotations: persisted.showCelebrityAnnotations ?? false
+    countryId: defaultPreset.countryId,
+    presetId: defaultPreset.id,
+    showStageAnnotations: false,
+    showTypicalEvents: false,
+    showCelebrityAnnotations: false
   });
   ledger.personalRecordsVisible = true;
   ledger.budgetPerspectiveVisible = false;
-  if (
-    typeof persisted.displayAge === "number" &&
-    Number.isFinite(persisted.displayAge) &&
-    persisted.displayAge >= 1 &&
-    persisted.displayAge <= 120
-  ) {
-    config.displayAge = persisted.displayAge;
-  }
-  const cachedBirthday = typeof persisted.birthday === "string" && /^\d{4}-\d{2}-\d{2}$/.test(persisted.birthday)
-    ? persisted.birthday
-    : config.birthday;
-  const cachedUnit = persisted.unit ? validUnit(persisted.unit, config.defaultUnit) : config.defaultUnit;
+  const storedTypicalPreset = validPreset(config, ledger.typical.presetId);
+  const preset = validPreset(
+    config,
+    requestedBiography?.basePresetId ??
+      (ledger.activeView === "typical" ? storedTypicalPreset.id : defaultPreset.id)
+  );
+  if (ledger.profile.displayAge !== null) config.displayAge = ledger.profile.displayAge;
+  const cachedBirthday = ledger.profile.birthday || config.birthday;
+  const cachedUnit = validUnit(ledger.unit, config.defaultUnit);
   if (url.searchParams.has("gender")) {
     updateUrl({ gender: "" });
   }
-  const persistedVisualMode = persisted.visualMode && VISUAL_MODES.includes(persisted.visualMode)
-    ? persisted.visualMode
-    : "grid";
   const state: LifeCountState = {
-    locale: resolveLifeCountLocale(url.searchParams.get("lang") ?? ledger.locale ?? persisted.locale ?? null),
-    unit: validUnit(url.searchParams.get("unit") ?? ledger.unit ?? cachedUnit, config.defaultUnit),
+    locale: resolveLifeCountLocale(url.searchParams.get("lang") ?? ledger.locale),
+    unit: validUnit(url.searchParams.get("unit") ?? cachedUnit, config.defaultUnit),
     settingsTab: requestedBiography ? "biography" : ledger.activeView === "typical" ? "typical" : "me",
     presetId: preset.id,
     countryId: preset.countryId,
     birthday: requestedBiography?.birthDate ?? (ledger.profile.birthday || cachedBirthday),
     biographyId: requestedBiography?.id ?? null,
     biographyRestoreBirthday: cachedBirthday,
-    biographyRestorePresetId: preset.id,
+    biographyRestorePresetId: storedTypicalPreset.id,
     biographyRestoreShowStageAnnotations: ledger.typical.showStageAnnotations,
     biographyRestoreShowCelebrityAnnotations: ledger.typical.showCelebrityAnnotations,
     gender: "unspecified",
     showStageAnnotations: requestedBiography ? false : ledger.typical.showStageAnnotations,
     showTypicalEvents: requestedBiography ? false : ledger.typical.showTypicalEvents,
     showCelebrityAnnotations: requestedBiography ? false : ledger.typical.showCelebrityAnnotations,
-    visualMode: ledger.visualMode ?? persistedVisualMode,
+    visualMode: ledger.visualMode,
     ledger,
     personalEventFilter: "all",
     personalSegment: "timeline",
@@ -3331,11 +3261,9 @@ export function initLifeCount() {
     personalDeleteStageId: null,
     personalDeleteEventId: null
   };
-  if (requestedBiography) {
-    state.ledger.activeView = "biography";
-  } else if (state.ledger.activeView === "biography") {
+  if (!requestedBiography && state.ledger.activeView === "biography") {
     state.ledger.activeView = "me";
-    writePersonalLedger(window.localStorage, state.ledger);
+    persistPersonalLedger(window.localStorage, state.ledger);
   }
   let visualController: VisualModeController;
   const renderPage = () => render(root, config, state, visualController);
@@ -3343,24 +3271,26 @@ export function initLifeCount() {
 
   visualController = setupVisualMode(root, (mode) => {
     state.visualMode = mode;
-    writePersistedSettings(config, state);
+    state.ledger.visualMode = mode;
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
 
   setupCustomSelectMenus(root);
   setupSettings(root, config, state, renderPage);
-  setupLanguageSwitcher(root, config, state, renderPage);
+  setupLanguageSwitcher(root, state, renderPage);
   setupBiographyControls(root, config, state, renderPage);
   setupTypicalControls(root, config, state, renderPage);
-  setupAnnotationToggles(root, config, state, renderPage);
+  setupAnnotationToggles(root, state, renderPage);
   setupPersonalControls(root, config, state, renderPage);
 
   root.querySelector<HTMLSelectElement>("[data-lifecount-unit-select]")?.addEventListener("change", (event) => {
     const select = event.currentTarget as HTMLSelectElement;
     if (select.disabled) return;
     state.unit = validUnit(select.value, config.defaultUnit);
+    state.ledger.unit = state.unit;
     updateUrl({ unit: state.unit });
-    writePersistedSettings(config, state);
+    persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
   });
 
