@@ -1,3 +1,4 @@
+import { initCossDatePickers, syncCossDatePickers } from "@/scripts/coss-date-picker";
 import type {
   LifeCountConfig,
   LifeColor,
@@ -3184,24 +3185,139 @@ function render(
   }
 
   syncCustomSelectMenus(root);
+  syncCossDatePickers(root, state.locale);
   prepareMapStageLayout(root);
+  const onboardingSection = root.querySelector<HTMLElement>("[data-lifecount-onboarding]");
+  const mapShell = root.querySelector<HTMLElement>(".lifecount-map-shell");
   if (personalView && !profileReady) {
-    const map = root.querySelector<HTMLElement>("[data-lifecount-map]");
-    if (map) {
-      map.replaceChildren();
-      map.className = "lifecount-map lifecount-map-empty";
-      map.textContent = state.locale === "en"
-        ? "Set your birthday and maximum age in Settings to begin."
-        : "请先在设置中填写出生日期和最高年龄。";
+    if (onboardingSection) {
+      syncOnboardingCard(root, state);
+      onboardingSection.hidden = false;
+    }
+    if (mapShell) {
+      mapShell.hidden = true;
     }
     root.querySelector<HTMLElement>("[data-lifecount-legend]")?.replaceChildren();
     return;
   }
+  if (onboardingSection) onboardingSection.hidden = true;
+  if (mapShell) mapShell.hidden = false;
   if (unit === "day" || unit === "week") {
     renderCanvas(root, cells, unit, stages, today, messages, state.locale, state, preset.countryId, biography);
   } else {
     renderDomGrid(root, cells, unit, stages, today, messages, state.locale, state, preset.countryId, biography);
   }
+}
+
+function syncOnboardingAgeChips(root: HTMLElement, value: string) {
+  root.querySelectorAll<HTMLButtonElement>("[data-onboarding-age-preset]").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(chip.dataset.onboardingAgePreset === value));
+  });
+}
+
+function syncOnboardingCard(root: HTMLElement, state: LifeCountState) {
+  const isEn = state.locale === "en";
+  setText(root, "[data-onboarding-kicker]", isEn ? "SETUP" : "开始记录");
+  setText(root, "[data-onboarding-title]", isEn ? "Set your starting point" : "写下你的起点");
+  setText(
+    root,
+    "[data-onboarding-desc]",
+    isEn
+      ? "Enter your birthday and maximum age to generate your life grid. Everything stays in your browser."
+      : "填写出生日期与最高年龄即可生成人生网格，数据仅保存在本地浏览器。"
+  );
+  setText(root, "[data-onboarding-birthday-label]", isEn ? "Birthday" : "出生日期");
+  setText(root, "[data-onboarding-age-label]", isEn ? "Maximum age" : "最高年龄");
+  setText(root, "[data-onboarding-submit]", isEn ? "Start counting" : "开始计数");
+  setText(root, "[data-onboarding-foot-hint]", isEn ? "Or explore first" : "也可以先逛逛");
+  setText(root, '[data-onboarding-switch="typical"]', isEn ? "Typical paths" : "典型履历");
+  setText(root, '[data-onboarding-switch="biography"]', isEn ? "Biographies" : "名人履历");
+  root.querySelectorAll<HTMLButtonElement>("[data-onboarding-age-preset]").forEach((chip) => {
+    const years = chip.dataset.onboardingAgePreset ?? "";
+    chip.textContent = isEn ? `${years} yrs` : `${years} 岁`;
+  });
+
+  const birthdayInput = root.querySelector<HTMLInputElement>("[data-onboarding-birthday]");
+  if (birthdayInput && document.activeElement !== birthdayInput && state.ledger.profile.birthday) {
+    birthdayInput.value = state.ledger.profile.birthday;
+  }
+  const ageInput = root.querySelector<HTMLInputElement>("[data-onboarding-age]");
+  if (ageInput && document.activeElement !== ageInput) {
+    const nextAge = String(state.ledger.profile.displayAge ?? (ageInput.value || 80));
+    ageInput.value = nextAge;
+    syncOnboardingAgeChips(root, nextAge);
+  }
+}
+
+function setupOnboardingControls(
+  root: HTMLElement,
+  config: LifeCountConfig,
+  state: LifeCountState,
+  renderPage: () => void
+) {
+  const form = root.querySelector<HTMLFormElement>("[data-lifecount-onboarding-form]");
+  const birthdayInput = root.querySelector<HTMLInputElement>("[data-onboarding-birthday]");
+  const ageInput = root.querySelector<HTMLInputElement>("[data-onboarding-age]");
+  const errorEl = root.querySelector<HTMLElement>("[data-onboarding-error]");
+  if (!form || !birthdayInput || !ageInput) return;
+
+  const setError = (message: string) => {
+    if (!errorEl) return;
+    errorEl.textContent = message;
+    errorEl.hidden = !message;
+  };
+
+  birthdayInput.addEventListener("input", () => setError(""));
+  ageInput.addEventListener("input", () => {
+    setError("");
+    syncOnboardingAgeChips(root, ageInput.value.trim());
+  });
+
+  root.querySelectorAll<HTMLButtonElement>("[data-onboarding-age-preset]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const value = chip.dataset.onboardingAgePreset ?? "80";
+      ageInput.value = value;
+      syncOnboardingAgeChips(root, value);
+      setError("");
+    });
+  });
+
+  root.querySelectorAll<HTMLButtonElement>("[data-onboarding-switch]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const targetTab = button.dataset.onboardingSwitch;
+      if (!targetTab) return;
+      root.querySelector<HTMLButtonElement>(`[data-lifecount-settings-tab="${targetTab}"]`)?.click();
+    });
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const isEn = state.locale === "en";
+    const birthday = birthdayInput.value.trim();
+    const age = Number(ageInput.value.trim());
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) {
+      setError(isEn ? "Please choose your birthday." : "请先选择出生日期。");
+      const trigger = birthdayInput.parentElement?.querySelector<HTMLButtonElement>(".coss-date-trigger");
+      (trigger ?? birthdayInput).focus();
+      return;
+    }
+    if (!Number.isInteger(age) || age < 1 || age > 120) {
+      setError(isEn ? "Enter a maximum age between 1 and 120." : "请输入 1 到 120 之间的最高年龄。");
+      ageInput.focus();
+      return;
+    }
+
+    setError("");
+    state.ledger.profile.birthday = birthday;
+    state.ledger.profile.displayAge = age;
+    state.birthday = birthday;
+    config.displayAge = age;
+    state.ledger.activeView = "me";
+    state.settingsTab = "me";
+    persistPersonalLedger(window.localStorage, state.ledger);
+    renderPage();
+  });
 }
 
 export function initLifeCount() {
@@ -3277,12 +3393,14 @@ export function initLifeCount() {
   });
 
   setupCustomSelectMenus(root);
+  initCossDatePickers(root, state.locale);
   setupSettings(root, config, state, renderPage);
   setupLanguageSwitcher(root, state, renderPage);
   setupBiographyControls(root, config, state, renderPage);
   setupTypicalControls(root, config, state, renderPage);
   setupAnnotationToggles(root, state, renderPage);
   setupPersonalControls(root, config, state, renderPage);
+  setupOnboardingControls(root, config, state, renderPage);
 
   root.querySelector<HTMLSelectElement>("[data-lifecount-unit-select]")?.addEventListener("change", (event) => {
     const select = event.currentTarget as HTMLSelectElement;

@@ -132,6 +132,51 @@ const schema = {
     </section>
 
     <div class="lifecount-panel slide-enter" data-lifecount-map-wrap>
+      <section
+        class="lifecount-onboarding slide-enter"
+        data-lifecount-onboarding
+        hidden
+        aria-labelledby="lifecount-onboarding-title"
+      >
+        <form class="lifecount-onboarding-card" data-lifecount-onboarding-form novalidate>
+          <div class="lifecount-onboarding-head">
+            <p class="lifecount-onboarding-kicker" data-onboarding-kicker>SETUP</p>
+            <h2 class="lifecount-onboarding-title" id="lifecount-onboarding-title" data-onboarding-title>写下你的起点</h2>
+            <p class="lifecount-onboarding-desc" data-onboarding-desc>填写出生日期与最高年龄即可生成人生网格，数据仅保存在本地浏览器。</p>
+          </div>
+
+          <div class="lifecount-onboarding-fields">
+            <label class="lifecount-onboarding-field">
+              <span data-onboarding-birthday-label>出生日期</span>
+              <input type="date" data-onboarding-birthday required />
+            </label>
+
+            <label class="lifecount-onboarding-field">
+              <span data-onboarding-age-label>最高年龄</span>
+              <input type="number" data-onboarding-age min="1" max="120" step="1" value="80" required />
+              <div class="lifecount-onboarding-presets" role="group" aria-label="快捷年龄">
+                <button type="button" class="lifecount-onboarding-chip" data-onboarding-age-preset="80" aria-pressed="true">80 岁</button>
+                <button type="button" class="lifecount-onboarding-chip" data-onboarding-age-preset="90" aria-pressed="false">90 岁</button>
+                <button type="button" class="lifecount-onboarding-chip" data-onboarding-age-preset="100" aria-pressed="false">100 岁</button>
+              </div>
+            </label>
+          </div>
+
+          <p class="lifecount-onboarding-error" data-onboarding-error hidden role="alert"></p>
+
+          <button type="submit" class="lifecount-onboarding-submit" data-onboarding-submit>开始计数</button>
+
+          <div class="lifecount-onboarding-foot">
+            <span class="lifecount-onboarding-foot-hint" data-onboarding-foot-hint>也可以先逛逛</span>
+            <div class="lifecount-onboarding-links">
+              <button type="button" class="lifecount-onboarding-link" data-onboarding-switch="typical">典型履历</button>
+              <span class="lifecount-onboarding-sep" aria-hidden="true">·</span>
+              <button type="button" class="lifecount-onboarding-link" data-onboarding-switch="biography">名人履历</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
       <div class="lifecount-map-shell">
         <div class="lifecount-map-stage">
           <div class="lifecount-map" data-lifecount-map></div>
@@ -508,9 +553,9 @@ const schema = {
     --lifecount-typical-event-color: color-mix(in srgb, #a47b45 52%, #000);
     --lifecount-biography-event-color: color-mix(in srgb, #8a6caa 52%, #000);
     --lifecount-content-max-width: 42rem;
-    --lifecount-control-radius: 0.75rem;
-    --lifecount-control-font-size: 0.875rem;
-    --lifecount-control-font-weight: 400;
+    --lifecount-control-radius: var(--radius-md);
+    --lifecount-control-font-size: var(--text-sm);
+    --lifecount-control-font-weight: var(--weight-regular);
     --lifecount-control-line-height: 1.25rem;
     width: min(100%, var(--lifecount-content-max-width));
     margin: 0 auto;
@@ -550,7 +595,7 @@ const schema = {
     width: 2rem;
     height: 2rem;
     padding: 0;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: var(--lifecount-control-radius);
     background: var(--header-control-bg);
     color: var(--header-control-fg);
@@ -558,12 +603,14 @@ const schema = {
     cursor: pointer;
     text-decoration: none;
     transition:
-      color 180ms ease,
-      background 180ms ease;
+      color 160ms ease,
+      border-color 160ms ease,
+      background-color 160ms ease;
   }
 
   .lifecount-header-button:hover,
   .lifecount-header-button:focus-visible {
+    border-color: var(--line);
     background: var(--header-control-hover-bg);
     color: var(--header-control-hover-fg);
     opacity: 1;
@@ -631,11 +678,13 @@ const schema = {
     max-width: min(18rem, calc(100vw - 2rem));
     gap: 0.15rem;
     padding: 0.3rem;
-    border: 1px solid color-mix(in srgb, var(--fg-strong) 14%, transparent);
-    border-radius: var(--lifecount-control-radius);
-    background: var(--bg);
-    color: var(--fg-strong);
-    box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--fg-strong) 16%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow:
+      0 14px 32px -16px rgb(9 9 11 / 0.14),
+      0 1px 0 0 rgb(255 255 255 / 0.7) inset;
   }
 
   .lifecount-select-menu[hidden] {
@@ -696,11 +745,12 @@ const schema = {
 
   .lifecount-brand-title {
     display: block;
-    color: var(--fg-strong);
-    font-family: Geist, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
-    font-size: 1.125rem;
-    font-weight: 500;
-    line-height: 1.75rem;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.6;
+    letter-spacing: -0.015em;
   }
 
   .lifecount-visual-stage {
@@ -755,6 +805,54 @@ const schema = {
   }
   .lifecount-house-canvas, .lifecount-tree-canvas, .lifecount-bamboo-canvas { image-rendering: pixelated; }
   .lifecount-daylight-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  [data-daylight-bg] .lifecount-visual-stage:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+  }
+  [data-daylight-bg] .lifecount-header,
+  [data-daylight-bg] .lifecount-toolbar {
+    position: relative;
+    z-index: 20;
+  }
+  [data-daylight-bg] .lifecount-brand-title {
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 1px 12px rgba(16, 26, 54, 0.25);
+  }
+  [data-daylight-bg] .lifecount-summary strong {
+    color: rgba(255, 255, 255, 0.94);
+  }
+  [data-daylight-bg] .lifecount-summary span {
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 1px 10px rgba(16, 26, 54, 0.22);
+  }
+  [data-daylight-bg] .lifecount-header-button {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+  [data-daylight-bg] .lifecount-header-button:hover,
+  [data-daylight-bg] .lifecount-header-button:focus-visible,
+  [data-daylight-bg] .lifecount-header-button[aria-expanded="true"] {
+    border-color: rgba(255, 255, 255, 0.36);
+    background: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+  }
+  [data-daylight-bg] .lifecount-select-menu {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  [data-daylight-bg] .lifecount-visual-stage > .lifecount-visual-fullscreen {
+    top: auto;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 20;
+  }
   body:has([data-immersive]) { overflow: hidden; }
 
   .lifecount-visual-fullscreen[hidden] { display: none; }
@@ -793,16 +891,17 @@ const schema = {
     width: 2rem;
     height: 2rem;
     padding: 0;
-    border: 0;
-    border-radius: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--lifecount-control-radius);
     background: var(--header-control-bg);
     color: var(--header-control-fg);
     cursor: pointer;
     opacity: 1;
     transition:
-      color 180ms ease,
-      background 180ms ease,
-      opacity 180ms ease;
+      color 160ms ease,
+      border-color 160ms ease,
+      background-color 160ms ease,
+      opacity 160ms ease;
   }
 
   .lifecount-toolbar-button svg {
@@ -880,6 +979,7 @@ const schema = {
   .lifecount-toolbar-button:hover,
   .lifecount-toolbar-button:focus-visible,
   .lifecount-toolbar-button[aria-expanded="true"] {
+    border-color: var(--line);
     background: var(--header-control-hover-bg);
     color: var(--header-control-hover-fg);
     opacity: 1;
@@ -1089,14 +1189,14 @@ const schema = {
     z-index: 8;
     width: min(16rem, calc(100% - 1rem));
     box-sizing: border-box;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--fg-strong) 18%, transparent);
-    border-radius: 0.55rem;
-    background: var(--bg);
-    color: var(--fg-strong);
-    box-shadow: 0 0.7rem 2rem color-mix(in srgb, var(--fg-strong) 18%, transparent);
-    font-size: 0.72rem;
-    line-height: 1.45;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 14px 32px -16px rgb(9 9 11 / 0.16);
+    font-size: 0.74rem;
+    line-height: 1.5;
     pointer-events: auto;
   }
 
@@ -1111,7 +1211,7 @@ const schema = {
 
   .lifecount-annotation-popover strong {
     font-size: 0.78rem;
-    font-weight: 650;
+    font-weight: var(--weight-medium);
   }
 
   .lifecount-annotation-popover span {
@@ -1132,11 +1232,13 @@ const schema = {
     width: min(18rem, calc(100% - 1rem));
     box-sizing: border-box;
     padding: 0.9rem 1rem;
-    border: 1px solid color-mix(in srgb, #000 14%, transparent);
-    border-radius: 0.9rem;
-    background: #fff;
-    color: var(--fg-strong);
-    box-shadow: 0 1rem 3rem color-mix(in srgb, #000 16%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow:
+      0 18px 40px -18px rgb(9 9 11 / 0.16),
+      0 1px 0 0 rgb(255 255 255 / 0.7) inset;
     font-size: 0.78rem;
     line-height: 1.5;
     pointer-events: auto;
@@ -1152,17 +1254,17 @@ const schema = {
   }
 
   .lifecount-cell-popover h3 {
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 0.92rem;
+    font-weight: var(--weight-medium);
     letter-spacing: -0.01em;
   }
 
   .lifecount-cell-popover-kicker {
     margin: 0 0 0.15rem;
-    color: #78716c;
-    font-family: "DM Mono", "SFMono-Regular", Consolas, monospace;
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
     line-height: 1.2;
     text-transform: uppercase;
   }
@@ -1194,7 +1296,7 @@ const schema = {
     gap: 0.35rem;
     margin-top: 0.75rem;
     padding-top: 0.65rem;
-    border-top: 1px solid #e7e5e4;
+    border-top: 1px solid var(--line);
   }
 
   .lifecount-cell-popover-event {
@@ -1205,12 +1307,12 @@ const schema = {
   }
 
   .lifecount-cell-popover-event strong {
-    font-weight: 600;
+    font-weight: var(--weight-medium);
   }
 
   .lifecount-cell-popover-event-detail {
-    color: #78716c;
-    font-size: 0.65rem;
+    color: var(--muted);
+    font-size: 0.68rem;
   }
 
   .lifecount-cell-popover .lifecount-stage-actions {
@@ -1227,13 +1329,14 @@ const schema = {
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    border: 0;
-    border-radius: 0.7rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
     padding: 0.4rem 0.35rem;
-    background: #f5f4f3;
-    color: #44403c;
+    background: var(--surface-subtle);
+    color: var(--body);
     font-size: 0.72rem;
     white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
   }
 
   .lifecount-cell-popover-button-icon {
@@ -1244,7 +1347,9 @@ const schema = {
 
   .lifecount-cell-popover .lifecount-secondary-action:hover,
   .lifecount-cell-popover .lifecount-secondary-action:focus-visible {
-    background: #e7e5e4;
+    border-color: var(--line);
+    background: var(--header-control-hover-bg);
+    color: var(--ink);
     outline: 0;
   }
 
@@ -1325,7 +1430,7 @@ const schema = {
   }
 
   .lifecount-annotation-text strong {
-    font-weight: 600;
+    font-weight: var(--weight-medium);
   }
 
   .lifecount-annotation-heading {
@@ -1602,8 +1707,8 @@ const schema = {
 
   .lifecount-settings-tabs button:not([aria-selected="true"]):hover,
   .lifecount-settings-tabs button:not([aria-selected="true"]):focus-visible {
-    background: #f5f4f3;
-    color: #000;
+    background: var(--header-control-hover-bg);
+    color: var(--ink);
   }
 
   .lifecount-settings-tabs button[aria-selected="true"] {
@@ -1819,20 +1924,15 @@ const schema = {
     display: flex;
     flex-direction: column;
     overflow: visible;
-    border: 1px solid rgb(255 255 255 / 0.78);
-    border-radius: 0.85rem;
-    background: linear-gradient(
-      145deg,
-      rgb(255 255 255 / 0.92),
-      rgb(247 246 245 / 0.88)
-    );
-    -webkit-backdrop-filter: blur(24px) saturate(1.35);
-    backdrop-filter: blur(24px) saturate(1.35);
-    color: #000;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+    color: var(--ink);
     box-shadow:
-      0 1.25rem 3rem rgb(0 0 0 / 0.14),
-      0 1px 0 rgb(255 255 255 / 0.8) inset,
-      0 0 0 1px rgb(255 255 255 / 0.42) inset;
+      0 20px 44px -20px rgb(9 9 11 / 0.16),
+      0 1px 0 0 rgb(255 255 255 / 0.8) inset;
     isolation: isolate;
     transform: none;
   }
@@ -1884,84 +1984,94 @@ const schema = {
   }
 
   .lifecount-settings-dialog input:disabled {
-    background: #f5f4f3;
-    color: #a8a29e;
+    background: var(--surface-subtle);
+    color: var(--subtle);
     cursor: not-allowed;
     opacity: 1;
   }
 
-  /* Keep the settings surface monochrome without changing controls elsewhere. */
+  /* Keep the settings surface crisp neutral while preserving typographic hierarchy. */
   .lifecount-settings-dialog button,
   .lifecount-settings-dialog input,
   .lifecount-settings-dialog select {
-    background: #fff;
-    color: #000;
+    background: var(--surface);
+    color: var(--ink);
   }
 
   .lifecount-settings-dialog .lifecount-settings-field,
-  .lifecount-settings-dialog .lifecount-stage-copy strong,
   .lifecount-settings-dialog .lifecount-stage-copy span,
   .lifecount-settings-dialog .lifecount-select-chevron,
   .lifecount-settings-dialog .lifecount-biography-chevron {
-    color: #000;
+    color: var(--muted);
+  }
+
+  .lifecount-settings-dialog .lifecount-stage-copy strong {
+    color: var(--ink);
   }
 
   .lifecount-settings-dialog input:hover,
   .lifecount-settings-dialog input:focus-visible,
   .lifecount-settings-dialog select:hover,
   .lifecount-settings-dialog select:focus-visible {
-    background: #fff;
-    color: #000;
+    background: var(--surface);
+    color: var(--ink);
   }
 
   .lifecount-settings-dialog button:not([aria-selected="true"]):hover,
   .lifecount-settings-dialog button:not([aria-selected="true"]):focus-visible {
-    background: #f5f4f3;
-    color: #000;
+    background: var(--surface-subtle);
+    color: var(--ink);
   }
 
   .lifecount-settings-dialog .lifecount-settings-tabs button[aria-selected="true"],
   .lifecount-settings-dialog .lifecount-settings-tabs button[aria-selected="true"]:hover,
   .lifecount-settings-dialog .lifecount-settings-tabs button[aria-selected="true"]:focus-visible {
-    background: #000;
-    color: #fff;
+    background: var(--ink);
+    color: var(--surface);
   }
 
   .lifecount-settings-dialog .lifecount-settings-icon-actions .lifecount-toolbar-button[aria-pressed="true"],
   .lifecount-settings-dialog .lifecount-settings-icon-actions .lifecount-toolbar-button[aria-pressed="true"]:hover,
   .lifecount-settings-dialog .lifecount-settings-icon-actions .lifecount-toolbar-button[aria-pressed="true"]:focus-visible {
-    background: #000;
-    color: #fff;
+    background: var(--ink);
+    color: var(--surface);
   }
 
   .lifecount-settings-dialog .lifecount-settings-icon-actions .lifecount-toolbar-button:not([aria-pressed="true"]):hover,
   .lifecount-settings-dialog .lifecount-settings-icon-actions .lifecount-toolbar-button:not([aria-pressed="true"]):focus-visible {
-    background: #f5f4f3;
-    color: #000;
+    background: var(--surface-subtle);
+    color: var(--ink);
   }
 
   .lifecount-settings-dialog .lifecount-select-shell .lifecount-select-trigger,
-  .lifecount-settings-dialog .lifecount-biography-picker .lifecount-select-trigger,
-  .lifecount-settings-dialog .lifecount-select-shell .lifecount-select-trigger:hover,
-  .lifecount-settings-dialog .lifecount-select-shell .lifecount-select-trigger:focus-visible,
-  .lifecount-settings-dialog .lifecount-biography-picker .lifecount-select-trigger:hover,
-  .lifecount-settings-dialog .lifecount-biography-picker .lifecount-select-trigger:focus-visible {
-    background: #fff;
-    color: #000;
+  .lifecount-settings-dialog .lifecount-biography-picker .lifecount-select-trigger {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
   }
 
   .lifecount-settings-dialog .lifecount-select-shell .lifecount-select-trigger:hover,
   .lifecount-settings-dialog .lifecount-select-shell .lifecount-select-trigger:focus-visible,
   .lifecount-settings-dialog .lifecount-biography-picker .lifecount-select-trigger:hover,
   .lifecount-settings-dialog .lifecount-biography-picker .lifecount-select-trigger:focus-visible {
-    background: #f5f4f3;
-    color: #000;
+    border-color: var(--line-strong);
+    background: var(--surface-subtle);
+    color: var(--ink);
   }
 
   .lifecount-settings-dialog .lifecount-select-option[aria-selected="true"]:hover,
   .lifecount-settings-dialog .lifecount-select-option[aria-selected="true"]:focus-visible {
-    background: #f5f4f3;
-    color: #000;
+    background: var(--surface-subtle);
+    color: var(--ink);
+  }
+
+  .lifecount-settings-dialog .lifecount-settings-field input {
+    border: 1px solid var(--line);
+  }
+
+  .lifecount-settings-dialog .lifecount-settings-field input:hover,
+  .lifecount-settings-dialog .lifecount-settings-field input:focus-visible {
+    border-color: var(--line-strong);
   }
 
   .lifecount-settings-footer {
@@ -1977,14 +2087,15 @@ const schema = {
   .lifecount-inline-action,
   .lifecount-stage-actions button,
   .lifecount-event-actions button {
-    border: 1px solid color-mix(in srgb, #000 14%, transparent);
-    border-radius: .55rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     padding: .35rem .55rem;
-    background: #fff;
-    color: #111;
+    background: var(--surface);
+    color: var(--ink);
     font: inherit;
     font-size: .75rem;
     cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
 
   .lifecount-settings-footer-button {
@@ -2019,7 +2130,7 @@ const schema = {
   .lifecount-personal-section-heading h3 {
     margin: 0;
     font-size: .8rem;
-    font-weight: 600;
+    font-weight: var(--weight-medium);
     line-height: 1.2;
   }
 
@@ -2065,9 +2176,9 @@ const schema = {
     height: 2rem;
     align-items: center;
     margin: 1rem 0 .45rem;
-    color: var(--fg-strong);
+    color: var(--ink);
     font-size: .8rem;
-    font-weight: 600;
+    font-weight: var(--weight-medium);
     line-height: 1.2;
   }
 
@@ -2089,9 +2200,9 @@ const schema = {
     height: 1.1rem;
     align-items: center;
     padding: .12rem;
-    border: 1px solid color-mix(in srgb, #000 18%, transparent);
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
-    background: #e7e5e4;
+    background: var(--surface-subtle);
     transition: background 140ms ease, border-color 140ms ease;
   }
 
@@ -2100,14 +2211,14 @@ const schema = {
     width: .78rem;
     height: .78rem;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgb(9 9 11 / 18%);
     transition: transform 140ms ease;
   }
 
   .lifecount-event-visibility-toggle[aria-pressed="true"] .lifecount-switch-track {
-    border-color: #111;
-    background: #111;
+    border-color: var(--ink);
+    background: var(--ink);
   }
 
   .lifecount-event-visibility-toggle[aria-pressed="true"] .lifecount-switch-thumb {
@@ -2160,10 +2271,12 @@ const schema = {
     display: grid;
     gap: .75rem;
     padding: 1.05rem;
-    border: 1px solid color-mix(in srgb, #000 14%, transparent);
-    border-radius: .9rem;
-    background: #fff;
-    box-shadow: 0 1rem 3rem color-mix(in srgb, #000 16%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow:
+      0 20px 44px -18px rgb(9 9 11 / 0.16),
+      0 1px 0 0 rgb(255 255 255 / 0.7) inset;
   }
 
   .lifecount-personal-popover-card > div {
@@ -2173,17 +2286,17 @@ const schema = {
 
   .lifecount-personal-popover-card h3 {
     margin: 0;
-    font-size: .95rem;
-    font-weight: 600;
+    font-size: .92rem;
+    font-weight: var(--weight-medium);
     letter-spacing: -.01em;
   }
 
   .lifecount-popover-kicker {
     margin: 0;
-    color: #78716c;
-    font-family: "DM Mono", "SFMono-Regular", Consolas, monospace;
-    font-size: .62rem;
-    letter-spacing: .08em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .64rem;
+    letter-spacing: .06em;
     line-height: 1.2;
     text-transform: uppercase;
   }
@@ -2196,11 +2309,11 @@ const schema = {
 
   .lifecount-personal-popover-card .lifecount-settings-field input,
   .lifecount-personal-popover-card .lifecount-settings-field textarea {
-    border: 1px solid #e7e5e4;
-    border-radius: .7rem;
-    background: #fafaf9;
-    color: #171717;
-    transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
   }
 
   .lifecount-personal-popover-card .lifecount-settings-field textarea {
@@ -2216,10 +2329,10 @@ const schema = {
   .lifecount-personal-popover-card .lifecount-settings-field input:focus-visible,
   .lifecount-personal-popover-card .lifecount-settings-field textarea:hover,
   .lifecount-personal-popover-card .lifecount-settings-field textarea:focus-visible {
-    border-color: #a8a29e;
-    background: #fff;
+    border-color: var(--line-strong);
+    background: var(--surface);
     outline: 0;
-    box-shadow: 0 0 0 3px rgb(28 25 23 / 0.08);
+    box-shadow: 0 0 0 3px rgb(9 9 11 / 0.06);
   }
 
   .lifecount-personal-popover-card .lifecount-select-shell {
@@ -2228,25 +2341,26 @@ const schema = {
 
   .lifecount-personal-popover-card .lifecount-select-trigger {
     height: 2.35rem;
-    border: 1px solid #e7e5e4;
-    border-radius: .7rem;
-    background: #fafaf9;
-    color: #171717;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    color: var(--ink);
   }
 
   .lifecount-personal-popover-card .lifecount-select-trigger:hover,
   .lifecount-personal-popover-card .lifecount-select-trigger:focus-visible {
-    background: #fff;
+    border-color: var(--line-strong);
+    background: var(--surface);
     outline: 0;
-    box-shadow: 0 0 0 3px rgb(28 25 23 / 0.08);
+    box-shadow: 0 0 0 3px rgb(9 9 11 / 0.06);
   }
 
   .lifecount-personal-popover-card .lifecount-select-menu {
     width: 100%;
     max-width: none;
-    background: #fff;
-    box-shadow: 0 .8rem 1.8rem rgb(28 25 23 / 0.14);
-    color: #171717;
+    background: var(--surface);
+    box-shadow: 0 14px 32px -16px rgb(9 9 11 / 0.14);
+    color: var(--ink);
   }
 
   .lifecount-personal-select .lifecount-select-menu {
@@ -2271,39 +2385,44 @@ const schema = {
 
   .lifecount-personal-popover-actions button {
     min-height: 2.25rem;
-    border: 1px solid color-mix(in srgb, #000 14%, transparent);
-    border-radius: .7rem;
-    padding: .4rem .65rem;
-    background: #fff;
-    color: #111;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: .4rem .75rem;
+    background: var(--surface);
+    color: var(--ink);
     font: inherit;
     font-size: .78rem;
+    font-weight: var(--weight-medium);
     cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
   }
 
   .lifecount-personal-popover-actions .lifecount-popover-button-secondary:hover,
   .lifecount-personal-popover-actions .lifecount-popover-button-secondary:focus-visible {
-    background: #f5f5f4;
+    border-color: var(--line-strong);
+    background: var(--surface-subtle);
     outline: 0;
   }
 
   .lifecount-personal-popover-actions .lifecount-popover-button-primary {
-    background: #000;
-    color: #fff;
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--surface);
   }
 
   .lifecount-personal-popover-actions .lifecount-popover-button-primary:hover,
   .lifecount-personal-popover-actions .lifecount-popover-button-primary:focus-visible {
-    background: #292524;
+    background: #27272a;
+    border-color: #27272a;
     outline: 0;
   }
 
   .lifecount-personal-empty {
     margin: .5rem 0;
     padding: .7rem;
-    border: 1px dashed color-mix(in srgb, #000 18%, transparent);
-    border-radius: .65rem;
-    color: #555;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    color: var(--muted);
     font-size: .75rem;
     line-height: 1.5;
   }
@@ -2438,6 +2557,236 @@ const schema = {
     color: var(--fg-muted);
     font-size: .85rem;
     text-align: center;
+  }
+
+  .lifecount-page:has([data-lifecount-onboarding]:not([hidden])) .lifecount-toolbar {
+    display: none;
+  }
+
+  .lifecount-onboarding {
+    display: grid;
+    place-items: center;
+    min-height: min(32rem, calc(100vh - 12rem));
+    padding: 1.5rem 0 3rem;
+  }
+
+  .lifecount-onboarding[hidden],
+  .lifecount-map-shell[hidden] {
+    display: none;
+  }
+
+  .lifecount-onboarding-card {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    width: min(100%, 24rem);
+    padding: 1.5rem 1.5rem 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow:
+      0 18px 42px -24px rgb(9 9 11 / 0.14),
+      0 1px 0 0 rgb(255 255 255 / 0.75) inset;
+  }
+
+  .lifecount-onboarding-head {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .lifecount-onboarding-kicker {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .lifecount-onboarding-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+  }
+
+  .lifecount-onboarding-desc {
+    margin: 0.1rem 0 0;
+    color: var(--body);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .lifecount-onboarding-fields {
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  .lifecount-onboarding-field {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .lifecount-onboarding-field > span {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+  }
+
+  .lifecount-onboarding-field input {
+    width: 100%;
+    min-width: 0;
+    height: 2.4rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .lifecount-onboarding-field input:hover,
+  .lifecount-onboarding-field input:focus-visible {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgb(9 9 11 / 0.06);
+  }
+
+  .lifecount-onboarding-presets {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+  }
+
+  .lifecount-onboarding-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.7rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      color 160ms ease,
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .lifecount-onboarding-chip:hover,
+  .lifecount-onboarding-chip:focus-visible {
+    border-color: var(--line-strong);
+    color: var(--ink);
+    background: var(--surface-subtle);
+  }
+
+  .lifecount-onboarding-chip[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .lifecount-onboarding-error {
+    margin: -0.45rem 0 0;
+    color: #b91c1c;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .lifecount-onboarding-error[hidden] {
+    display: none;
+  }
+
+  .lifecount-onboarding-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-md);
+    background: var(--ink);
+    color: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms ease;
+  }
+
+  .lifecount-onboarding-submit:hover,
+  .lifecount-onboarding-submit:focus-visible {
+    background: #27272a;
+    border-color: #27272a;
+  }
+
+  .lifecount-onboarding-submit:active {
+    transform: translateY(1px);
+  }
+
+  .lifecount-onboarding-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.78rem;
+  }
+
+  .lifecount-onboarding-foot-hint {
+    color: var(--muted);
+  }
+
+  .lifecount-onboarding-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .lifecount-onboarding-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: var(--weight-medium);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color 160ms ease, text-decoration-color 160ms ease;
+  }
+
+  .lifecount-onboarding-link:hover,
+  .lifecount-onboarding-link:focus-visible {
+    text-decoration-color: currentColor;
+  }
+
+  .lifecount-onboarding-sep {
+    color: var(--subtle);
   }
 
 

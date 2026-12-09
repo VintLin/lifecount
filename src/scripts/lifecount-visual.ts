@@ -202,6 +202,7 @@ export function setupVisualMode(root: HTMLElement, onModeChange: (mode: VisualMo
             const skyActive = next.enabled && next.mode === "daylight";
             const immersive = skyActive || (next.enabled && (next.mode === "homebuilding" || next.mode === "tree" || next.mode === "bamboo"));
             root.toggleAttribute("data-immersive", active());
+            root.toggleAttribute("data-daylight-bg", skyActive);
             if (canvas) canvas.hidden = immersive;
             if (trigger) {
                 trigger.disabled = !next.enabled;
@@ -254,6 +255,7 @@ export function setupVisualMode(root: HTMLElement, onModeChange: (mode: VisualMo
         destroy() {
             destroyed = true;
             root.removeAttribute("data-immersive");
+            root.removeAttribute("data-daylight-bg");
             stage?.classList.remove("is-fullscreen");
             stop();
             renderer = destroyRenderer(renderer);
