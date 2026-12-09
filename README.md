@@ -12,18 +12,16 @@
   <img src="https://img.shields.io/badge/i18n-EN_%2F_%E4%B8%AD%E6%96%87-16A34A?style=flat-square" alt="Bilingual EN and Chinese">
 </p>
 
-A read-only life-time visualization web app supporting **day, week, month, and year** scales, bilingual English/Chinese UI, **21 curated life-stage presets across 7 countries**, and both **Grid** and **Hourglass** visual modes.
+A read-only life-time visualization web app supporting **day, week, month, and year** scales, bilingual English/Chinese UI, **21 curated life-stage presets across 7 countries**, and both **Grid** and **Hourglass** visual modes. Live at **[vintlin.com/lifecount](https://vintlin.com/lifecount/)**.
 
-Live site: **[https://vintlin.com/lifecount/](https://vintlin.com/lifecount/)**
+## Overview
 
-## Key Features
-
-- **4 Time Units**: Switch seamlessly between day, week, month, and year grids.
-- **21 Country Presets (7 Countries)**: Built-in representative life-stage timelines for China, the United States, France, the United Kingdom, Russia, Japan, and India (see [`docs/references/lifecount-presets.md`](./docs/references/lifecount-presets.md)).
-- **Grid & Hourglass Dual Modes**:
-  - **Grid**: Color-coded past, highlighted present, and muted translucent future cells by life stage.
-  - **Hourglass**: Live second-level progress for your own birth date and target age, with fullscreen, background pause, and `prefers-reduced-motion` support (see [`docs/specs/lifecount-visual-modes.md`](./docs/specs/lifecount-visual-modes.md)).
-- **Local-Only & URL-Driven**: Preferences persist in browser storage with explicit URL query parameters taking precedence; zero backend accounts or external data writes.
+| Capability | Description |
+| :--- | :--- |
+| **4 Time Scales** | Switch seamlessly between day, week, month, and year grids with color-coded past, highlighted present, and translucent future cells |
+| **21 Country Presets** | Representative timelines across 7 countries (China, US, France, UK, Russia, Japan, India) in EN/ZH ([`docs/references/lifecount-presets.md`](./docs/references/lifecount-presets.md)) |
+| **Grid & Hourglass** | Real-time second-level hourglass mode with fullscreen, background pause, and reduced-motion support ([`docs/specs/lifecount-visual-modes.md`](./docs/specs/lifecount-visual-modes.md)) |
+| **Local & URL-Driven** | Persists settings in browser storage with explicit URL query parameters taking precedence; zero accounts or server writes |
 
 ## Quick Start
 
@@ -32,9 +30,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:4321/lifecount/`.
-
-### Build & Deploy
+Open `http://localhost:4321/lifecount/`. Build and publish to GitHub Pages (`gh-pages` branch):
 
 ```bash
 npm run check
@@ -42,12 +38,11 @@ npm run build
 npm run deploy:pages
 ```
 
-`npm run deploy:pages` validates, builds, and publishes `dist/` to the `gh-pages` branch served under `https://vintlin.com/lifecount/`.
+## Architecture & Boundaries
 
-## Notes & Boundaries
-
-- Default birth date is `1995-01-01` with a target age of `85`.
-- Retirement stages are simplified visual approximations, not statutory pension advice (see [`docs/references/lifecount-retirement.md`](./docs/references/lifecount-retirement.md)).
+- Static Astro site deployed to `https://vintlin.com/lifecount/` via GitHub Pages; default birth date is `1995-01-01` and target age is `85`.
+- Retirement stages are simplified visual approximations rather than statutory pension advice (see [`docs/references/lifecount-retirement.md`](./docs/references/lifecount-retirement.md)).
+- Strictly read-only client; does not read or write external task/account data.
 
 ## Star History
 
@@ -58,3 +53,7 @@ npm run deploy:pages
    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=VintLin/lifecount&type=Date" />
  </picture>
 </a>
+
+## License
+
+Public repository — see repository settings and source notices for usage terms.
