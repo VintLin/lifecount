@@ -82,6 +82,18 @@ const DOM_GRID_GAP_BY_UNIT: Record<"month" | "year", number> = {
   month: 3,
   year: 6
 };
+const THEME_STORAGE_KEY = "vint-color-scheme";
+const themeTransitionState: {
+  generation: number;
+  running: boolean;
+  transition: ViewTransition | null;
+  animation: Animation | null;
+} = {
+  generation: 0,
+  running: false,
+  transition: null,
+  animation: null
+};
 const MAP_GRID_MAX_WIDTH = 672;
 const FULL_ANNOTATION_RAIL_WIDTH = 168;
 const FULL_ANNOTATION_GAP = 48;
@@ -776,6 +788,19 @@ function renderStaticCopy(
   setLabel(root, "[data-lifecount-celebrity-annotations-toggle]", messages.celebrityDeathsToggle);
   setLabel(root, "[data-lifecount-biography-toggle]", messages.biographyToggle);
   setLabel(root, "[data-lifecount-github]", messages.githubRepository);
+  setLabel(
+    root,
+    "[data-lifecount-theme]",
+    document.documentElement.classList.contains("dark")
+      ? messages.themeLight
+      : messages.themeDark
+  );
+  root
+    .querySelector<HTMLElement>("[data-lifecount-brand-nav]")
+    ?.setAttribute(
+      "aria-label",
+      messages.languageButton === "EN" ? "站点导航" : "Site navigation"
+    );
   setLabel(root, "[data-lifecount-legend]", messages.legend);
 
   const language = root.querySelector<HTMLSelectElement>("[data-lifecount-language]");
@@ -1063,14 +1088,14 @@ function nextPersonalId(prefix: string) {
 const PERSONAL_COLORS: LifeColor[] = ["blue", "cyan", "green", "orange", "pink", "purple", "red", "sand"];
 
 const PERSONAL_EVENT_THEME_COLORS: Record<LifeColor, string> = {
-  blue: "#2f6fa3",
-  cyan: "#2a8586",
-  green: "#2e7d5a",
-  orange: "#b66a16",
-  pink: "#b34b78",
-  purple: "#6743a8",
-  red: "#a94138",
-  sand: "#9a681e"
+  blue: "var(--life-event-blue)",
+  cyan: "var(--life-event-cyan)",
+  green: "var(--life-event-green)",
+  orange: "var(--life-event-orange)",
+  pink: "var(--life-event-pink)",
+  purple: "var(--life-event-purple)",
+  red: "var(--life-event-red)",
+  sand: "var(--life-event-sand)"
 };
 
 function personalEventThemeColor(color: LifeColor) {
@@ -1208,6 +1233,169 @@ function setupLanguageSwitcher(root: HTMLElement, state: LifeCountState, renderP
     updateUrl({ lang: state.locale });
     persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
+  });
+}
+
+function persistTheme(theme: "light" | "dark") {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Theme switching still works when storage is unavailable.
+  }
+}
+
+function applyTheme(theme: "light" | "dark", renderPage: () => void) {
+  const isDark = theme === "dark";
+  document.documentElement.classList.toggle("dark", isDark);
+  document
+    .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    ?.setAttribute("content", isDark ? "#050505" : "#ffffff");
+  renderPage();
+}
+
+function setThemeButtonBusy(busy: boolean) {
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-lifecount-theme]")
+    .forEach((button) => {
+      button.toggleAttribute("aria-disabled", busy);
+      button.toggleAttribute("aria-busy", busy);
+    });
+}
+
+function setBackgroundTransitionPaused(paused: boolean) {
+  (
+    window as Window & {
+      __noiseDriftBackground?: {
+        setTransitionPaused?: (value: boolean) => void;
+      };
+    }
+  ).__noiseDriftBackground?.setTransitionPaused?.(paused);
+}
+
+function stopThemeTransition() {
+  themeTransitionState.generation += 1;
+  themeTransitionState.running = false;
+
+  try {
+    themeTransitionState.animation?.cancel();
+  } catch {
+    // The animation may already be finished.
+  }
+
+  try {
+    themeTransitionState.transition?.skipTransition();
+  } catch {
+    // The transition may already be finished.
+  }
+
+  setBackgroundTransitionPaused(false);
+  setThemeButtonBusy(false);
+  themeTransitionState.animation = null;
+  themeTransitionState.transition = null;
+}
+
+function finishThemeTransition(generation: number) {
+  if (themeTransitionState.generation !== generation) return;
+  themeTransitionState.running = false;
+  themeTransitionState.animation = null;
+  themeTransitionState.transition = null;
+  setBackgroundTransitionPaused(false);
+  setThemeButtonBusy(false);
+}
+
+function animateThemeTransition(
+  button: HTMLButtonElement,
+  nextTheme: "light" | "dark",
+  renderPage: () => void
+) {
+  const rect = button.getBoundingClientRect();
+  const origin = button.isConnected && rect.width > 0 && rect.height > 0
+    ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+    : null;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!origin || reducedMotion || typeof document.startViewTransition !== "function") {
+    applyTheme(nextTheme, renderPage);
+    return;
+  }
+
+  const generation = themeTransitionState.generation + 1;
+  themeTransitionState.generation = generation;
+  themeTransitionState.running = true;
+  setThemeButtonBusy(true);
+  setBackgroundTransitionPaused(true);
+
+  const radius = Math.hypot(
+    Math.max(origin.x, window.innerWidth - origin.x),
+    Math.max(origin.y, window.innerHeight - origin.y)
+  );
+  const originX = `${(origin.x / window.innerWidth) * 100}%`;
+  const originY = `${(origin.y / window.innerHeight) * 100}%`;
+  const from = `circle(0px at ${originX} ${originY})`;
+  const to = `circle(${radius}px at ${originX} ${originY})`;
+  const isExpanding = nextTheme === "light";
+
+  let transition: ViewTransition;
+  try {
+    transition = document.startViewTransition(() => {
+      applyTheme(nextTheme, renderPage);
+    });
+    themeTransitionState.transition = transition;
+  } catch {
+    applyTheme(nextTheme, renderPage);
+    finishThemeTransition(generation);
+    return;
+  }
+
+  transition.ready
+    .then(() => {
+      if (themeTransitionState.generation !== generation) return;
+      const animation = document.documentElement.animate(
+        { clipPath: isExpanding ? [from, to] : [to, from] },
+        {
+          duration: isExpanding ? 400 : 370,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          composite: "replace",
+          fill: "both",
+          pseudoElement: isExpanding
+            ? "::view-transition-new(root)"
+            : "::view-transition-old(root)"
+        }
+      );
+      themeTransitionState.animation = animation;
+      return Promise.all([animation.finished, transition.finished]);
+    })
+    .catch(() => {
+      try {
+        transition.skipTransition();
+      } catch {
+        // The browser may have already completed the transition.
+      }
+    })
+    .finally(() => finishThemeTransition(generation));
+}
+
+function setupThemeToggle(root: HTMLElement, renderPage: () => void) {
+  const button = root.querySelector<HTMLButtonElement>("[data-lifecount-theme]");
+  if (!button) return;
+
+  button.addEventListener("click", () => {
+    if (themeTransitionState.running) return;
+    const nextTheme = document.documentElement.classList.contains("dark")
+      ? "light"
+      : "dark";
+    persistTheme(nextTheme);
+    animateThemeTransition(button, nextTheme, renderPage);
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== THEME_STORAGE_KEY) return;
+    stopThemeTransition();
+    const isDark =
+      event.newValue === "dark" ||
+      (event.newValue !== "light" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    applyTheme(isDark ? "dark" : "light", renderPage);
   });
 }
 
@@ -3396,6 +3584,7 @@ export function initLifeCount() {
   initCossDatePickers(root, state.locale);
   setupSettings(root, config, state, renderPage);
   setupLanguageSwitcher(root, state, renderPage);
+  setupThemeToggle(root, renderPage);
   setupBiographyControls(root, config, state, renderPage);
   setupTypicalControls(root, config, state, renderPage);
   setupAnnotationToggles(root, state, renderPage);

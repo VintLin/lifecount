@@ -35,21 +35,12 @@ const schema = {
   <section class="lifecount-page" data-lifecount>
     <header class="lifecount-header slide-enter">
       <div class="lifecount-header-meta">
-        <span class="lifecount-brand-title" data-lifecount-title>人生计数</span>
+        <nav class="lifecount-brand-nav" aria-label="站点导航" data-lifecount-brand-nav>
+          <a class="lifecount-brand-root" href="https://vintlin.com/">vintlin.com</a>
+          <span class="lifecount-brand-sep" aria-hidden="true">/</span>
+          <span class="lifecount-brand-title" data-lifecount-title>人生计数</span>
+        </nav>
         <div class="lifecount-header-actions">
-          <a
-            class="lifecount-header-button"
-            href="https://github.com/VintLin/lifecount"
-            target="_blank"
-            rel="noreferrer"
-            data-lifecount-github
-            aria-label="在 GitHub 查看 LifeCount"
-            title="在 GitHub 查看 LifeCount"
-          >
-            <svg viewBox="0 -0.5 25 25" fill="currentColor" aria-hidden="true">
-              <path d="m12.301 0h.093c2.242 0 4.34.613 6.137 1.68l-.055-.031c1.871 1.094 3.386 2.609 4.449 4.422l.031.058c1.04 1.769 1.654 3.896 1.654 6.166 0 5.406-3.483 10-8.327 11.658l-.087.026c-.063.02-.135.031-.209.031-.162 0-.312-.054-.433-.144l.002.001c-.128-.115-.208-.281-.208-.466 0-.005 0-.01 0-.014v.001q0-.048.008-1.226t.008-2.154c.007-.075.011-.161.011-.249 0-.792-.323-1.508-.844-2.025.618-.061 1.176-.163 1.718-.305l-.076.017c.573-.16 1.073-.373 1.537-.642l-.031.017c.508-.28.938-.636 1.292-1.058l.006-.007c.372-.476.663-1.036.84-1.645l.009-.035c.209-.683.329-1.468.329-2.281 0-.045 0-.091-.001-.136v.007c0-.022.001-.047.001-.072 0-1.248-.482-2.383-1.269-3.23l.003.003c.168-.44.265-.948.265-1.479 0-.649-.145-1.263-.404-1.814l.011.026c-.115-.022-.246-.035-.381-.035-.334 0-.649.078-.929.216l.012-.005c-.568.21-1.054.448-1.512.726l.038-.022-.609.384c-.922-.264-1.981-.416-3.075-.416s-2.153.152-3.157.436l.081-.02q-.256-.176-.681-.433c-.373-.214-.814-.421-1.272-.595l-.066-.022c-.293-.154-.64-.244-1.009-.244-.124 0-.246.01-.364.03l.013-.002c-.248.524-.393 1.139-.393 1.788 0 .531.097 1.04.275 1.509l-.01-.029c-.785.844-1.266 1.979-1.266 3.227 0 .025 0 .051.001.076v-.004c-.001.039-.001.084-.001.13 0 .809.12 1.591.344 2.327l-.015-.057c.189.643.476 1.202.85 1.693l-.009-.013c.354.435.782.793 1.267 1.062l.022.011c.432.252.933.465 1.46.614l.046.011c.466.125 1.024.227 1.595.284l.046.004c-.431.428-.718 1-.784 1.638l-.001.012c-.207.101-.448.183-.699.236l-.021.004c-.256.051-.549.08-.85.08-.022 0-.044 0-.066 0h.003c-.394-.008-.756-.136-1.055-.348l.006.004c-.371-.259-.671-.595-.881-.986l-.007-.015c-.198-.336-.459-.614-.768-.827l-.009-.006c-.225-.169-.49-.301-.776-.38l-.016-.004-.32-.048c-.023-.002-.05-.003-.077-.003-.14 0-.273.028-.394.077l.007-.003q-.128.072-.08.184c.039.086.087.16.145.225l-.001-.001c.061.072.13.135.205.19l.003.002.112.08c.283.148.516.354.693.603l.004.006c.191.237.359.505.494.792l.01.024.16.368c.135.402.38.738.7.981l.005.004c.3.234.662.402 1.057.478l.016.002c.33.064.714.104 1.106.112h.007c.045.002.097.002.15.002.261 0 .517-.021.767-.062l-.027.004.368-.064q0 .609.008 1.418t.008.873v.014c0 .185-.08.351-.208.466h-.001c-.119.089-.268.143-.431.143-.075 0-.147-.011-.214-.032l.005.001c-4.929-1.689-8.409-6.283-8.409-11.69 0-2.268.612-4.393 1.681-6.219l-.032.058c1.094-1.871 2.609-3.386 4.422-4.449l.058-.031c1.739-1.034 3.835-1.645 6.073-1.645h.098-.005zm-7.64 17.666q.048-.112-.112-.192-.16-.048-.208.032-.048.112.112.192.144.096.208-.032zm.497.545q.112-.08-.032-.256-.16-.144-.256-.048-.112.08.032.256.159.157.256.047zm.48.72q.144-.112 0-.304-.128-.208-.272-.096-.144.08 0 .288t.272.112zm.672.673q.128-.128-.064-.304-.192-.192-.32-.048-.144.128.064.304.192.192.32.044zm.913.4q.048-.176-.208-.256-.24-.064-.304.112t.208.24q.24.097.304-.096zm1.009.08q0-.208-.272-.176-.256 0-.256.176 0 .208.272.176.256.001.256-.175zm.929-.16q-.032-.176-.288-.144-.256.048-.224.24t.288.128.225-.224z"></path>
-            </svg>
-          </a>
           <div class="lifecount-header-button lifecount-language-button lifecount-language-select lifecount-custom-select" data-lifecount-custom-select>
             <button class="lifecount-select-trigger" type="button" data-lifecount-select-trigger aria-haspopup="listbox" aria-expanded="false">
               <span class="lifecount-language-label" data-lifecount-language-label>中文</span>
@@ -112,7 +103,41 @@ const schema = {
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
           </ButtonRoot>
-
+          <a
+            class="lifecount-header-button"
+            href="https://github.com/VintLin/lifecount"
+            target="_blank"
+            rel="noreferrer"
+            data-lifecount-github
+            aria-label="在 GitHub 查看 LifeCount"
+            title="在 GitHub 查看 LifeCount"
+          >
+            <svg viewBox="0 -0.5 25 25" fill="currentColor" aria-hidden="true">
+              <path d="m12.301 0h.093c2.242 0 4.34.613 6.137 1.68l-.055-.031c1.871 1.094 3.386 2.609 4.449 4.422l.031.058c1.04 1.769 1.654 3.896 1.654 6.166 0 5.406-3.483 10-8.327 11.658l-.087.026c-.063.02-.135.031-.209.031-.162 0-.312-.054-.433-.144l.002.001c-.128-.115-.208-.281-.208-.466 0-.005 0-.01 0-.014v.001q0-.048.008-1.226t.008-2.154c.007-.075.011-.161.011-.249 0-.792-.323-1.508-.844-2.025.618-.061 1.176-.163 1.718-.305l-.076.017c.573-.16 1.073-.373 1.537-.642l-.031.017c.508-.28.938-.636 1.292-1.058l.006-.007c.372-.476.663-1.036.84-1.645l.009-.035c.209-.683.329-1.468.329-2.281 0-.045 0-.091-.001-.136v.007c0-.022.001-.047.001-.072 0-1.248-.482-2.383-1.269-3.23l.003.003c.168-.44.265-.948.265-1.479 0-.649-.145-1.263-.404-1.814l.011.026c-.115-.022-.246-.035-.381-.035-.334 0-.649.078-.929.216l.012-.005c-.568.21-1.054.448-1.512.726l.038-.022-.609.384c-.922-.264-1.981-.416-3.075-.416s-2.153.152-3.157.436l.081-.02q-.256-.176-.681-.433c-.373-.214-.814-.421-1.272-.595l-.066-.022c-.293-.154-.64-.244-1.009-.244-.124 0-.246.01-.364.03l.013-.002c-.248.524-.393 1.139-.393 1.788 0 .531.097 1.04.275 1.509l-.01-.029c-.785.844-1.266 1.979-1.266 3.227 0 .025 0 .051.001.076v-.004c-.001.039-.001.084-.001.13 0 .809.12 1.591.344 2.327l-.015-.057c.189.643.476 1.202.85 1.693l-.009-.013c.354.435.782.793 1.267 1.062l.022.011c.432.252.933.465 1.46.614l.046.011c.466.125 1.024.227 1.595.284l.046.004c-.431.428-.718 1-.784 1.638l-.001.012c-.207.101-.448.183-.699.236l-.021.004c-.256.051-.549.08-.85.08-.022 0-.044 0-.066 0h.003c-.394-.008-.756-.136-1.055-.348l.006.004c-.371-.259-.671-.595-.881-.986l-.007-.015c-.198-.336-.459-.614-.768-.827l-.009-.006c-.225-.169-.49-.301-.776-.38l-.016-.004-.32-.048c-.023-.002-.05-.003-.077-.003-.14 0-.273.028-.394.077l.007-.003q-.128.072-.08.184c.039.086.087.16.145.225l-.001-.001c.061.072.13.135.205.19l.003.002.112.08c.283.148.516.354.693.603l.004.006c.191.237.359.505.494.792l.01.024.16.368c.135.402.38.738.7.981l.005.004c.3.234.662.402 1.057.478l.016.002c.33.064.714.104 1.106.112h.007c.045.002.097.002.15.002.261 0 .517-.021.767-.062l-.027.004.368-.064q0 .609.008 1.418t.008.873v.014c0 .185-.08.351-.208.466h-.001c-.119.089-.268.143-.431.143-.075 0-.147-.011-.214-.032l.005.001c-4.929-1.689-8.409-6.283-8.409-11.69 0-2.268.612-4.393 1.681-6.219l-.032.058c1.094-1.871 2.609-3.386 4.422-4.449l.058-.031c1.739-1.034 3.835-1.645 6.073-1.645h.098-.005zm-7.64 17.666q.048-.112-.112-.192-.16-.048-.208.032-.048.112.112.192.144.096.208-.032zm.497.545q.112-.08-.032-.256-.16-.144-.256-.048-.112.08.032.256.159.157.256.047zm.48.72q.144-.112 0-.304-.128-.208-.272-.096-.144.08 0 .288t.272.112zm.672.673q.128-.128-.064-.304-.192-.192-.32-.048-.144.128.064.304.192.192.32.044zm.913.4q.048-.176-.208-.256-.24-.064-.304.112t.208.24q.24.097.304-.096zm1.009.08q0-.208-.272-.176-.256 0-.256.176 0 .208.272.176.256.001.256-.175zm.929-.16q-.032-.176-.288-.144-.256.048-.224.24t.288.128.225-.224z"></path>
+            </svg>
+          </a>
+          <ButtonRoot
+            class="lifecount-header-button lifecount-theme-button"
+            type="button"
+            data-lifecount-theme
+            aria-label="切换到深色模式"
+            title="切换到深色模式"
+          >
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </ButtonRoot>
         </div>
       </div>
     </header>
@@ -552,6 +577,14 @@ const schema = {
     --lifecount-personal-event-color: color-mix(in srgb, #6680a8 58%, #000);
     --lifecount-typical-event-color: color-mix(in srgb, #a47b45 52%, #000);
     --lifecount-biography-event-color: color-mix(in srgb, #8a6caa 52%, #000);
+    --life-event-blue: #2f6fa3;
+    --life-event-cyan: #2a8586;
+    --life-event-green: #2e7d5a;
+    --life-event-orange: #b66a16;
+    --life-event-pink: #b34b78;
+    --life-event-purple: #6743a8;
+    --life-event-red: #a94138;
+    --life-event-sand: #9a681e;
     --lifecount-content-max-width: 42rem;
     --lifecount-control-radius: var(--radius-md);
     --lifecount-control-font-size: var(--text-sm);
@@ -560,6 +593,21 @@ const schema = {
     width: min(100%, var(--lifecount-content-max-width));
     margin: 0 auto;
     padding-inline: 0;
+  }
+
+  html.dark .lifecount-page {
+    --lifecount-chalk: var(--surface-subtle);
+    --lifecount-personal-event-color: #93b4e4;
+    --lifecount-typical-event-color: #dfb074;
+    --lifecount-biography-event-color: #c2a4e2;
+    --life-event-blue: #7bc2ff;
+    --life-event-cyan: #67d4cf;
+    --life-event-green: #6ad39e;
+    --life-event-orange: #f0ae5d;
+    --life-event-pink: #f08cb8;
+    --life-event-purple: #b898f2;
+    --life-event-red: #f2867c;
+    --life-event-sand: #e8b566;
   }
 
   .lifecount-header {
@@ -633,6 +681,22 @@ const schema = {
     height: 1rem;
   }
 
+  .lifecount-theme-button .theme-sun {
+    display: none;
+  }
+
+  .lifecount-theme-button .theme-moon {
+    display: inline-flex;
+  }
+
+  html.dark .lifecount-theme-button .theme-sun {
+    display: inline-flex;
+  }
+
+  html.dark .lifecount-theme-button .theme-moon {
+    display: none;
+  }
+
   .lifecount-custom-select {
     position: relative;
   }
@@ -685,6 +749,12 @@ const schema = {
     box-shadow:
       0 14px 32px -16px rgb(9 9 11 / 0.14),
       0 1px 0 0 rgb(255 255 255 / 0.7) inset;
+  }
+
+  html.dark .lifecount-select-menu {
+    box-shadow:
+      0 14px 32px -16px rgb(0 0 0 / 0.65),
+      0 1px 0 0 rgb(255 255 255 / 0.06) inset;
   }
 
   .lifecount-select-menu[hidden] {
@@ -743,8 +813,51 @@ const schema = {
     text-overflow: ellipsis;
   }
 
+  .lifecount-brand-nav {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-width: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .lifecount-brand-root {
+    flex: none;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-regular);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .lifecount-brand-root:hover,
+  .lifecount-brand-root:focus-visible {
+    color: var(--ink);
+  }
+
+  .lifecount-brand-root:focus-visible {
+    outline: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .lifecount-brand-sep {
+    flex: none;
+    color: var(--subtle);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    user-select: none;
+  }
+
   .lifecount-brand-title {
-    display: block;
+    display: inline-block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1.05rem;
@@ -757,8 +870,8 @@ const schema = {
     position: relative;
     width: 100%;
     margin: 0 auto 1.25rem;
-    background: #fff;
-    color: #171717;
+    background: var(--bg);
+    color: var(--ink);
   }
   .lifecount-visual-status { position: absolute; inset: 40% 0 auto; display: flex; justify-content: center; align-items: center; gap: .75rem; z-index: 1; font-size: 14px; }
   .lifecount-visual-status[hidden], .lifecount-visual-status [hidden] { display: none; }
@@ -817,6 +930,18 @@ const schema = {
   [data-daylight-bg] .lifecount-toolbar {
     position: relative;
     z-index: 20;
+  }
+  [data-daylight-bg] .lifecount-brand-root {
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 1px 10px rgba(16, 26, 54, 0.22);
+  }
+  [data-daylight-bg] .lifecount-brand-root:hover,
+  [data-daylight-bg] .lifecount-brand-root:focus-visible {
+    color: #ffffff;
+  }
+  [data-daylight-bg] .lifecount-brand-sep {
+    color: rgba(255, 255, 255, 0.56);
+    text-shadow: 0 1px 10px rgba(16, 26, 54, 0.22);
   }
   [data-daylight-bg] .lifecount-brand-title {
     color: rgba(255, 255, 255, 0.94);
@@ -998,7 +1123,7 @@ const schema = {
 
   .lifecount-toolbar-button.lifecount-annotation-toggle[aria-pressed="true"]:hover,
   .lifecount-toolbar-button.lifecount-annotation-toggle[aria-pressed="true"]:focus-visible {
-    background: color-mix(in srgb, var(--fg-strong) 88%, #000);
+    background: color-mix(in srgb, var(--fg-strong) 88%, var(--bg));
     color: var(--bg);
   }
 
@@ -1200,6 +1325,10 @@ const schema = {
     pointer-events: auto;
   }
 
+  html.dark .lifecount-annotation-popover {
+    box-shadow: 0 14px 32px -16px rgb(0 0 0 / 0.65);
+  }
+
   .lifecount-annotation-popover[hidden] {
     display: none;
   }
@@ -1242,6 +1371,12 @@ const schema = {
     font-size: 0.78rem;
     line-height: 1.5;
     pointer-events: auto;
+  }
+
+  html.dark .lifecount-cell-popover {
+    box-shadow:
+      0 18px 40px -18px rgb(0 0 0 / 0.7),
+      0 1px 0 0 rgb(255 255 255 / 0.06) inset;
   }
 
   .lifecount-cell-popover[hidden] {
@@ -1926,7 +2061,7 @@ const schema = {
     overflow: visible;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--panel-strong);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
     backdrop-filter: blur(20px) saturate(1.2);
     color: var(--ink);
@@ -1935,6 +2070,20 @@ const schema = {
       0 1px 0 0 rgb(255 255 255 / 0.8) inset;
     isolation: isolate;
     transform: none;
+  }
+
+  html.dark .lifecount-settings-dialog {
+    box-shadow:
+      0 20px 44px -20px rgb(0 0 0 / 0.72),
+      0 1px 0 0 rgb(255 255 255 / 0.06) inset;
+  }
+
+  html.dark .lifecount-settings-close-icon,
+  html.dark .lifecount-icon-action-image,
+  html.dark .lifecount-settings-footer-button img,
+  html.dark .lifecount-list-action-button img,
+  html.dark .lifecount-cell-popover-button-icon {
+    filter: invert(1) brightness(0.92);
   }
 
   .lifecount-settings-dialog[hidden] {
@@ -2226,7 +2375,7 @@ const schema = {
   }
 
   .lifecount-event-visibility-toggle:focus-visible {
-    outline: 2px solid color-mix(in srgb, #000 28%, transparent);
+    outline: 2px solid color-mix(in srgb, var(--ink) 28%, transparent);
     outline-offset: 2px;
   }
 
@@ -2277,6 +2426,12 @@ const schema = {
     box-shadow:
       0 20px 44px -18px rgb(9 9 11 / 0.16),
       0 1px 0 0 rgb(255 255 255 / 0.7) inset;
+  }
+
+  html.dark .lifecount-personal-popover-card {
+    box-shadow:
+      0 20px 44px -18px rgb(0 0 0 / 0.7),
+      0 1px 0 0 rgb(255 255 255 / 0.06) inset;
   }
 
   .lifecount-personal-popover-card > div {
@@ -2417,6 +2572,12 @@ const schema = {
     outline: 0;
   }
 
+  html.dark .lifecount-personal-popover-actions .lifecount-popover-button-primary:hover,
+  html.dark .lifecount-personal-popover-actions .lifecount-popover-button-primary:focus-visible {
+    background: #e4e4e7;
+    border-color: #e4e4e7;
+  }
+
   .lifecount-personal-empty {
     margin: .5rem 0;
     padding: .7rem;
@@ -2510,7 +2671,7 @@ const schema = {
     padding: .45rem 0;
     border-inline: 0;
     border-left: 0;
-    border-bottom: 1px solid color-mix(in srgb, #000 8%, transparent);
+    border-bottom: 1px solid var(--line);
   }
 
   .lifecount-event-row .lifecount-stage-dot {
@@ -2588,6 +2749,12 @@ const schema = {
     box-shadow:
       0 18px 42px -24px rgb(9 9 11 / 0.14),
       0 1px 0 0 rgb(255 255 255 / 0.75) inset;
+  }
+
+  html.dark .lifecount-onboarding-card {
+    box-shadow:
+      0 18px 42px -24px rgb(0 0 0 / 0.7),
+      0 1px 0 0 rgb(255 255 255 / 0.06) inset;
   }
 
   .lifecount-onboarding-head {
@@ -2711,6 +2878,10 @@ const schema = {
     line-height: 1.45;
   }
 
+  html.dark .lifecount-onboarding-error {
+    color: #f87171;
+  }
+
   .lifecount-onboarding-error[hidden] {
     display: none;
   }
@@ -2739,6 +2910,12 @@ const schema = {
   .lifecount-onboarding-submit:focus-visible {
     background: #27272a;
     border-color: #27272a;
+  }
+
+  html.dark .lifecount-onboarding-submit:hover,
+  html.dark .lifecount-onboarding-submit:focus-visible {
+    background: #e4e4e7;
+    border-color: #e4e4e7;
   }
 
   .lifecount-onboarding-submit:active {
@@ -2813,12 +2990,14 @@ const schema = {
     .lifecount-header-meta {
       align-items: flex-start;
       flex-wrap: wrap;
+      gap: 0.75rem 1rem;
     }
 
     .lifecount-header-actions {
       width: 100%;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       justify-content: flex-end;
+      gap: 0.375rem;
     }
 
     .lifecount-toolbar {
@@ -2840,5 +3019,13 @@ const schema = {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
+  }
+
+  @media (max-width: 480px) {
+    .lifecount-language-select.is-english,
+    .lifecount-unit-select.is-english {
+      width: 4.6rem;
+      min-width: 4.6rem;
+    }
   }
 </style>

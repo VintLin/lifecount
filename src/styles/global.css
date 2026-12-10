@@ -68,6 +68,73 @@
   color-scheme: light;
 }
 
+html.dark {
+  --bg: #050505;
+  --bg-rgb: 5 5 5;
+  --surface: #111113;
+  --surface-subtle: #18181b;
+  --panel: rgba(17, 17, 19, 0.72);
+  --panel-strong: rgba(14, 14, 16, 0.94);
+
+  --ink: #f4f4f5;
+  --body: #a1a1aa;
+  --muted: #71717a;
+  --subtle: #52525b;
+
+  --fg-strong: var(--ink);
+  --fg: var(--body);
+  --fg-soft: var(--body);
+  --fg-muted: var(--muted);
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+
+  --header-control-bg: var(--surface-subtle);
+  --header-control-hover-bg: #27272a;
+  --header-control-fg: var(--body);
+  --header-control-hover-fg: var(--ink);
+
+  color-scheme: dark;
+}
+
+::view-transition {
+  background: var(--bg);
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+  will-change: clip-path;
+}
+
+::view-transition-old(root) {
+  z-index: 2;
+}
+
+::view-transition-new(root) {
+  z-index: 3;
+}
+
+html.dark::view-transition-old(root) {
+  z-index: 3;
+}
+
+html.dark::view-transition-new(root) {
+  z-index: 2;
+}
+
 *,
 *::before,
 *::after {
@@ -116,6 +183,10 @@ textarea:focus-visible {
 
 ::selection {
   background: rgba(9, 9, 11, 0.12);
+}
+
+html.dark ::selection {
+  background: rgba(244, 244, 245, 0.18);
 }
 
 ::-webkit-scrollbar {
@@ -309,6 +380,12 @@ body:has(.lifecount-visual-stage.is-fullscreen) .progressive-blur-bottom {
   box-shadow: 0 0 0 3px rgb(9 9 11 / 0.06);
 }
 
+html.dark .coss-date-field .coss-date-trigger:hover:not(:disabled),
+html.dark .coss-date-field .coss-date-trigger:focus-visible:not(:disabled),
+html.dark .coss-date-field .coss-date-trigger[aria-expanded="true"]:not(:disabled) {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.08);
+}
+
 .coss-date-field .coss-date-trigger:disabled {
   background: var(--surface-subtle);
   color: var(--subtle);
@@ -361,6 +438,12 @@ body:has(.lifecount-visual-stage.is-fullscreen) .progressive-blur-bottom {
     0 1px 0 0 rgb(255 255 255 / 0.75) inset;
   animation: coss-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
   user-select: none;
+}
+
+html.dark .coss-calendar-popover {
+  box-shadow:
+    0 20px 44px -18px rgb(0 0 0 / 0.7),
+    0 1px 0 0 rgb(255 255 255 / 0.06) inset;
 }
 
 .coss-calendar-popover .coss-cal-header {
