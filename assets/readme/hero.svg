@@ -1,92 +1,185 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">LifeCount: Read-Only Life Time Visualization</title>
+  <desc id="svg-desc">Read-only life time visualization with day, week, month, and year grids, 21 country presets, and live hourglass mode.</desc>
   <defs>
-    <style>
-      .t { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, sans-serif; }
-      .mono { font-family: "DM Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
-      .pill-txt { font-size: 11.5px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.4px; }
-      .hero-title { font-size: 36px; font-weight: 800; font-style: italic; fill: #0F172A; }
-      .hero-sub { font-size: 15px; font-weight: 500; fill: #475569; }
-      .chip { font-size: 12px; font-weight: 700; }
-      .cmd { font-size: 12.5px; font-weight: 600; fill: #0F172A; }
-      .lbl { font-size: 11px; font-weight: 700; fill: #64748B; }
-      .icon { stroke: #1E293B; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    </style>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.85" fill="var(--grid-dot)" />
+    </pattern>
+    <filter id="tactile-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#09090B" flood-opacity="0.05" />
+    </filter>
+    <marker id="arrow-neutral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--connector)" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--blue-stroke)" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--amber-stroke)" />
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--emerald-stroke)" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--rose-stroke)" />
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--violet-stroke)" />
+    </marker>
   </defs>
+  <style>
+    :root {
+      --canvas: #FFFFFF; --canvas-border: rgba(9, 9, 11, 0.09);
+      --surface: #FFFFFF; --surface-subtle: #F4F4F2; --surface-muted: #ECECE8;
+      --grid-dot: rgba(24, 24, 27, 0.075); --bevel-top: rgba(255, 255, 255, 0.65);
+      --ink: #09090B; --body: #5C5C66; --muted: #71717A; --subtle: #A1A1AA;
+      --marker: #FFD43B; --marker-ink: #09090B;
+      --border: rgba(9, 9, 11, 0.09); --border-strong: rgba(9, 9, 11, 0.17); --connector: #5C5C66;
+      --hl-hi: #232327; --hl-edge: #A4A4AC; --hl-mid: #C3C3C9; --hl-lo: #E0E0E4; --hl-plate: #FFFFFF;
+      --blue-fill: #EFF6FF; --blue-strong: #DBEAFE; --blue-stroke: #60A5FA; --blue-solid: #2563EB; --blue-text: #1D4ED8;
+      --amber-fill: #FFFBEB; --amber-strong: #FEF3C7; --amber-stroke: #F59E0B; --amber-solid: #D97706; --amber-text: #B45309;
+      --emerald-fill: #ECFDF5; --emerald-strong: #D1FAE5; --emerald-stroke: #34D399; --emerald-solid: #059669; --emerald-text: #047857;
+      --rose-fill: #FFF1F2; --rose-strong: #FFE4E6; --rose-stroke: #FB7185; --rose-solid: #E11D48; --rose-text: #BE123C;
+      --violet-fill: #F5F3FF; --violet-strong: #EDE9FE; --violet-stroke: #A78BFA; --violet-solid: #7C3AED; --violet-text: #6D28D9;
+      --on-solid: #FFFFFF;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --canvas: #050505; --canvas-border: rgba(255, 255, 255, 0.09);
+        --surface: #1B1B20; --surface-subtle: #232329; --surface-muted: #2A2A32;
+        --grid-dot: rgba(255, 255, 255, 0.08); --bevel-top: rgba(255, 255, 255, 0.07);
+        --ink: #F4F4F5; --body: #B4B4BC; --muted: #82828C; --subtle: #52525B;
+        --marker: #FFD43B; --marker-ink: #18181B;
+        --border: rgba(255, 255, 255, 0.12); --border-strong: rgba(255, 255, 255, 0.22); --connector: #A1A1AA;
+        --hl-hi: #D8DEE9; --hl-edge: #737782; --hl-mid: #50535C; --hl-lo: #383A42; --hl-plate: #1B1B20;
+        --blue-fill: rgba(96, 165, 250, 0.16); --blue-strong: rgba(96, 165, 250, 0.24); --blue-stroke: #60A5FA; --blue-solid: #3B82F6; --blue-text: #93C5FD;
+        --amber-fill: rgba(251, 146, 60, 0.16); --amber-strong: rgba(251, 146, 60, 0.24); --amber-stroke: #FB923C; --amber-solid: #F97316; --amber-text: #FDBA74;
+        --emerald-fill: rgba(52, 211, 153, 0.15); --emerald-strong: rgba(52, 211, 153, 0.23); --emerald-stroke: #34D399; --emerald-solid: #10B981; --emerald-text: #6EE7B7;
+        --rose-fill: rgba(251, 113, 133, 0.16); --rose-strong: rgba(251, 113, 133, 0.24); --rose-stroke: #FB7185; --rose-solid: #F43F5E; --rose-text: #FDA4AF;
+        --violet-fill: rgba(167, 139, 250, 0.16); --violet-strong: rgba(167, 139, 250, 0.24); --violet-stroke: #A78BFA; --violet-solid: #8B5CF6; --violet-text: #C4B5FD;
+      }
+    }
+    svg[data-theme="dark"] {
+      --canvas: #050505; --canvas-border: rgba(255, 255, 255, 0.09);
+      --surface: #1B1B20; --surface-subtle: #232329; --surface-muted: #2A2A32;
+      --grid-dot: rgba(255, 255, 255, 0.08); --bevel-top: rgba(255, 255, 255, 0.07);
+      --ink: #F4F4F5; --body: #B4B4BC; --muted: #82828C; --subtle: #52525B;
+      --marker: #FFD43B; --marker-ink: #18181B;
+      --border: rgba(255, 255, 255, 0.12); --border-strong: rgba(255, 255, 255, 0.22); --connector: #A1A1AA;
+      --hl-hi: #D8DEE9; --hl-edge: #737782; --hl-mid: #50535C; --hl-lo: #383A42; --hl-plate: #1B1B20;
+      --blue-fill: rgba(96, 165, 250, 0.16); --blue-strong: rgba(96, 165, 250, 0.24); --blue-stroke: #60A5FA; --blue-solid: #3B82F6; --blue-text: #93C5FD;
+      --amber-fill: rgba(251, 146, 60, 0.16); --amber-strong: rgba(251, 146, 60, 0.24); --amber-stroke: #FB923C; --amber-solid: #F97316; --amber-text: #FDBA74;
+      --emerald-fill: rgba(52, 211, 153, 0.15); --emerald-strong: rgba(52, 211, 153, 0.23); --emerald-stroke: #34D399; --emerald-solid: #10B981; --emerald-text: #6EE7B7;
+      --rose-fill: rgba(251, 113, 133, 0.16); --rose-strong: rgba(251, 113, 133, 0.24); --rose-stroke: #FB7185; --rose-solid: #F43F5E; --rose-text: #FDA4AF;
+      --violet-fill: rgba(167, 139, 250, 0.16); --violet-strong: rgba(167, 139, 250, 0.24); --violet-stroke: #A78BFA; --violet-solid: #8B5CF6; --violet-text: #C4B5FD;
+    }
+    svg, text { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-synthesis: none; }
+    text { font-family: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight: 400; }
+    .t-display { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; fill: var(--ink); }
+    .t-title { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; fill: var(--ink); }
+    .t-heading { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; fill: var(--ink); }
+    .t-body { font-size: 13px; font-weight: 400; fill: var(--body); }
+    .t-sub { font-size: 12.5px; font-weight: 400; fill: var(--muted); }
+    .t-pill { font-size: 12.5px; font-weight: 500; fill: var(--on-solid); }
+    .t-tag { font-size: 11px; font-weight: 500; letter-spacing: 0.01em; fill: var(--body); }
+    .t-mono { font-family: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace; font-size: 12.5px; font-weight: 400; letter-spacing: 0.02em; fill: var(--muted); }
+    .t-mono-ink { font-family: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace; font-size: 12.5px; font-weight: 400; letter-spacing: 0.02em; fill: var(--ink); }
+    .t-mono-tag { font-family: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 400; letter-spacing: 0.02em; fill: var(--muted); }
+    .t-mono-lg { font-family: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace; font-size: 15px; font-weight: 400; fill: var(--ink); }
+    .t-marker { font-size: 13px; font-weight: 400; fill: var(--marker-ink); }
+    /* 1:1 vintlin.com .ds-marker two-pass hand-drawn highlighter stroke */
+    .ds-marker-path { fill: none; stroke: var(--marker); }
+    .c-ink { fill: var(--ink); } .c-body { fill: var(--body); } .c-muted { fill: var(--muted); }
+    .c-blue { fill: var(--blue-text); } .c-amber { fill: var(--amber-text); } .c-emerald { fill: var(--emerald-text); } .c-rose { fill: var(--rose-text); } .c-violet { fill: var(--violet-text); }
+    .card { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1; filter: url(#tactile-shadow); }
+    .card-subtle { fill: var(--surface-subtle); stroke: var(--border); stroke-width: 1; }
+    .conn { fill: none; stroke: var(--connector); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+    .conn-dash { fill: none; stroke: var(--connector); stroke-width: 1.15; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+    .chevron { fill: none; stroke: var(--connector); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+    .hl-hi { fill: none; stroke: var(--hl-hi); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .hl-edge { fill: none; stroke: var(--hl-edge); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .hl-mid { fill: none; stroke: var(--hl-mid); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .hl-lo { fill: none; stroke: var(--hl-lo); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .hl-plate { fill: var(--hl-plate); stroke: var(--hl-edge); stroke-width: 0.9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    /* 1:1 @lucasmarkes/hairline 3D isometric classes */
+    .hl-sil { fill: var(--hl-plate); stroke: var(--hl-edge); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .hl-hi-plate { fill: var(--hl-plate); stroke: var(--hl-hi); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .hl-lo-plate { fill: var(--hl-plate); stroke: var(--hl-lo); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .hl-crease { fill: none; stroke: var(--hl-mid); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .hl-edge-line { fill: none; stroke: var(--hl-edge); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .hl-hi-line { fill: none; stroke: var(--hl-hi); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .hl-lo-line { fill: none; stroke: var(--hl-lo); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  </style>
+  <rect x="0.5" y="0.5" width="959" height="339" rx="14" fill="var(--canvas)" stroke="var(--canvas-border)" stroke-width="1" />
+  <rect x="1" y="1" width="958" height="338" rx="13.5" fill="url(#dot-grid)" />
+  <g>
+    <rect x="48" y="48" width="218" height="26" rx="13" fill="var(--emerald-fill)" stroke="none" />
+    <text x="157" y="65" text-anchor="middle" class="t-mono-tag c-emerald">ASTRO · READ-ONLY WEB APP</text>
 
-  <rect x="0.5" y="0.5" width="959" height="339" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="48" y="114" class="t-display">LifeCount</text>
+    <text x="48" y="144" class="t-body">Life-time grids, 21 country presets &amp; hourglass.</text>
 
-  <!-- Left Column -->
-  <g transform="translate(48, 44)">
-    <rect x="0" y="0" width="154" height="24" rx="12" fill="#2563EB"/>
-    <text x="77" y="16" text-anchor="middle" class="mono pill-txt">ASTRO · WEB APP</text>
+    <rect x="48" y="176" width="118" height="30" rx="15" fill="var(--blue-fill)" stroke="none" />
+    <text x="107" y="195" text-anchor="middle" class="t-tag c-blue">4 Time Scales</text>
+    <rect x="176" y="176" width="100" height="30" rx="15" fill="var(--emerald-fill)" stroke="none" />
+    <text x="226" y="195" text-anchor="middle" class="t-tag c-emerald">21 Presets</text>
+    <rect x="286" y="176" width="98" height="30" rx="15" fill="var(--amber-fill)" stroke="none" />
+    <text x="335" y="195" text-anchor="middle" class="t-tag c-amber">Hourglass</text>
 
-    <text x="0" y="72" class="t hero-title">LifeCount</text>
-    <text x="0" y="108" class="t hero-sub">只读人生时间可视化工具，支持日 / 周 / 月 / 年视图、</text>
-    <text x="0" y="132" class="t hero-sub">7 国 21 条人生阶段预设，以及网格与实时沙漏双视觉模式。</text>
-
-    <rect x="0"   y="158" width="114" height="30" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
-    <text x="57"  y="178" text-anchor="middle" class="t chip" style="fill:#1E40AF;">4 种时间刻度</text>
-
-    <rect x="126" y="158" width="126" height="30" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.4"/>
-    <text x="189" y="178" text-anchor="middle" class="t chip" style="fill:#166534;">7 国 21 阶段预设</text>
-
-    <rect x="264" y="158" width="120" height="30" rx="8" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.4"/>
-    <text x="324" y="178" text-anchor="middle" class="t chip" style="fill:#9A3412;">网格 / 沙漏模式</text>
-
-    <rect x="0" y="206" width="384" height="40" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-    <text x="18" y="231" class="mono cmd">https://vintlin.com/lifecount/</text>
+    <g transform="translate(48, 238)">
+      <rect x="0" y="0" width="340" height="44" rx="12" class="card" />
+      <text x="20" y="27" class="t-mono">$</text>
+      <text x="38" y="27" class="t-mono-ink">npm install &amp;&amp; npm run dev</text>
+    </g>
   </g>
 
-  <!-- Right Column: Grid + Hourglass Dual Visual Specimen -->
-  <g transform="translate(524, 38)">
-    <rect width="388" height="264" rx="12" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.6"/>
-    <text x="20" y="28" class="mono lbl">GRID VIEW · LIFE STAGES</text>
-
-    <!-- Life Grid (5x6 compact colored cells) -->
-    <g transform="translate(20, 44)">
-      <!-- Row 1: Past Childhood (Cyan) -->
-      <rect x="0"   y="0" width="24" height="24" rx="4" fill="#06B6D4"/>
-      <rect x="30"  y="0" width="24" height="24" rx="4" fill="#06B6D4"/>
-      <rect x="60"  y="0" width="24" height="24" rx="4" fill="#06B6D4"/>
-      <rect x="90"  y="0" width="24" height="24" rx="4" fill="#3B82F6"/>
-      <rect x="120" y="0" width="24" height="24" rx="4" fill="#3B82F6"/>
-      <rect x="150" y="0" width="24" height="24" rx="4" fill="#3B82F6"/>
-      <!-- Row 2: Study & Early Career (Blue / Green) -->
-      <rect x="0"   y="32" width="24" height="24" rx="4" fill="#3B82F6"/>
-      <rect x="30"  y="32" width="24" height="24" rx="4" fill="#16A34A"/>
-      <rect x="60"  y="32" width="24" height="24" rx="4" fill="#16A34A"/>
-      <rect x="90"  y="32" width="24" height="24" rx="4" fill="#16A34A" stroke="#0F172A" stroke-width="2.2"/>
-      <rect x="120" y="32" width="24" height="24" rx="4" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/>
-      <rect x="150" y="32" width="24" height="24" rx="4" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/>
-      <!-- Row 3: Future Career & Retirement (Light Orange / Pink) -->
-      <rect x="0"   y="64" width="24" height="24" rx="4" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/>
-      <rect x="30"  y="64" width="24" height="24" rx="4" fill="#FFEDD5" stroke="#FDBA74" stroke-width="1"/>
-      <rect x="60"  y="64" width="24" height="24" rx="4" fill="#FFEDD5" stroke="#FDBA74" stroke-width="1"/>
-      <rect x="90"  y="64" width="24" height="24" rx="4" fill="#FFEDD5" stroke="#FDBA74" stroke-width="1"/>
-      <rect x="120" y="64" width="24" height="24" rx="4" fill="#FCE7F3" stroke="#F9A8D4" stroke-width="1"/>
-      <rect x="150" y="64" width="24" height="24" rx="4" fill="#FCE7F3" stroke="#F9A8D4" stroke-width="1"/>
-    </g>
-
-    <!-- Vertical Divider -->
-    <line x1="216" y1="36" x2="216" y2="236" stroke="#E2E8F0" stroke-width="1.4" stroke-dasharray="4 4"/>
-
-    <!-- Right side: Hourglass Mode Line-Art -->
-    <text x="302" y="28" text-anchor="middle" class="mono lbl">HOURGLASS</text>
-    <g transform="translate(262, 54)">
-      <line x1="8" y1="6" x2="72" y2="6" class="icon"/>
-      <line x1="8" y1="118" x2="72" y2="118" class="icon"/>
-      <path d="M 16 6 L 64 6 C 64 36 44 52 40 62 C 36 52 16 36 16 6 Z" fill="#FFF7ED" class="icon"/>
-      <path d="M 16 118 L 64 118 C 64 88 44 72 40 62 C 36 72 16 88 16 118 Z" fill="#DBEAFE" class="icon"/>
-      <line x1="40" y1="62" x2="40" y2="96" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="3 3"/>
-    </g>
-
-    <!-- Bottom Status Strip -->
-    <rect x="20" y="198" width="176" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
-    <text x="108" y="217" text-anchor="middle" class="mono" style="font-size:11.5px;font-weight:700;fill:#0F172A;">EN / 中文 · 只读本地</text>
-    <text x="108" y="233" text-anchor="middle" class="t lbl">无账号 · URL 参数优先</text>
-
-    <rect x="234" y="198" width="134" height="44" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3"/>
-    <text x="301" y="217" text-anchor="middle" class="mono" style="font-size:11.5px;font-weight:700;fill:#1E40AF;">实时秒数进度</text>
-    <text x="301" y="233" text-anchor="middle" class="t lbl">支持全屏与减动效</text>
+  <g transform="translate(488, 28)">
+    <rect x="0" y="0" width="428" height="284" rx="14" class="card" />
+    <g data-hairline-component="matrix">
+<path d="M102.27 129.85L103.22 127.8L105.38 126L171.62 86.53L174.79 85.15L178.66 84.33L182.85 84.15L186.95 84.62L190.55 85.7L320.96 140.42L323.72 142L325.36 143.94L325.73 146.03L325.73 153.79L324.78 155.84L322.62 157.64L256.38 197.11L253.21 198.49L249.34 199.31L245.15 199.49L241.05 199.02L237.45 197.94L107.04 143.22L104.28 141.64L102.64 139.7L102.27 137.61Z" class="hl-lo-plate" />
+<path d="M325.73 146.03L324.78 148.08L322.62 149.88L256.38 189.35L253.21 190.73L249.34 191.55L245.15 191.73L241.05 191.26L237.45 190.18L107.04 135.46L104.28 133.88L102.64 131.94" class="hl-lo-line" />
+<path d="M107.66 123L108.45 121.29L110.25 119.79L173.61 82.04L176.25 80.89L179.48 80.2L182.97 80.05L186.38 80.45L189.39 81.35L316.37 134.62L318.66 135.94L320.03 137.56L320.34 139.3L320.34 144.15L319.55 145.86L317.75 147.36L254.39 185.11L251.75 186.26L248.52 186.95L245.03 187.1L241.62 186.7L238.61 185.8L111.63 132.53L109.34 131.21L107.97 129.59L107.66 127.85Z" class="hl-sil" />
+<path d="M320.34 139.3L319.55 141.01L317.75 142.51L254.39 180.26L251.75 181.41L248.52 182.1L245.03 182.25L241.62 181.85L238.61 180.95L111.63 127.68L109.34 126.36L107.97 124.74" class="hl-crease" />
+<path d="M167.03 90.29L167.34 89.61L168.06 89.01L179.58 82.14L180.64 81.68L181.93 81.41L183.33 81.35L184.69 81.5L185.89 81.87L199.62 87.63L200.54 88.15L201.09 88.8L201.21 89.5L201.21 96.29L200.9 96.97L200.17 97.57L188.66 104.43L187.6 104.89L186.31 105.17L184.91 105.23L183.55 105.07L182.34 104.71L168.62 98.95L167.7 98.42L167.15 97.78L167.03 97.08Z" class="hl-hi-plate" />
+<path d="M188.66 97.64L187.6 98.1L186.31 98.38L184.91 98.44L183.55 98.28L182.34 97.92L168.62 92.16L167.7 91.63L167.15 90.99L167.03 90.29L167.34 89.61L168.06 89.01L179.58 82.14L180.64 81.68L181.93 81.41L183.33 81.35L184.69 81.5L185.89 81.87L199.62 87.63L200.54 88.15L201.09 88.8L201.21 89.5L200.9 90.18L200.17 90.78Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M201.21 89.5L200.9 90.18L200.17 90.78L188.66 97.64L187.6 98.1L186.31 98.38L184.91 98.44L183.55 98.28L182.34 97.92L168.62 92.16L167.7 91.63L167.15 90.99" class="hl-edge-line" />
+<path d="M192.77 101.09L193.08 100.41L193.8 99.8L205.32 92.94L206.38 92.48L207.67 92.21L209.07 92.15L210.43 92.3L211.63 92.66L225.36 98.42L226.28 98.95L226.83 99.6L226.95 100.3L226.95 107.09L226.64 107.77L225.91 108.37L214.39 115.23L213.34 115.69L212.05 115.97L210.65 116.03L209.28 115.87L208.08 115.51L194.36 109.75L193.44 109.22L192.89 108.58L192.77 107.88Z" class="hl-hi-plate" />
+<path d="M214.39 108.44L213.34 108.9L212.05 109.18L210.65 109.24L209.28 109.08L208.08 108.72L194.36 102.96L193.44 102.43L192.89 101.79L192.77 101.09L193.08 100.41L193.8 99.8L205.32 92.94L206.38 92.48L207.67 92.21L209.07 92.15L210.43 92.3L211.63 92.66L225.36 98.42L226.28 98.95L226.83 99.6L226.95 100.3L226.64 100.98L225.91 101.58Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M226.95 100.3L226.64 100.98L225.91 101.58L214.39 108.44L213.34 108.9L212.05 109.18L210.65 109.24L209.28 109.08L208.08 108.72L194.36 102.96L193.44 102.43L192.89 101.79" class="hl-edge-line" />
+<path d="M145.43 103.16L145.74 102.48L146.47 101.88L157.99 95.01L159.04 94.55L160.33 94.28L161.73 94.22L163.1 94.37L164.3 94.74L178.02 100.49L178.94 101.02L179.49 101.67L179.61 102.37L179.61 109.16L179.3 109.84L178.58 110.44L167.06 117.3L166 117.76L164.71 118.04L163.31 118.1L161.95 117.94L160.75 117.58L147.02 111.82L146.1 111.29L145.55 110.65L145.43 109.95Z" class="hl-hi-plate" />
+<path d="M167.06 110.51L166 110.97L164.71 111.25L163.31 111.31L161.95 111.15L160.75 110.79L147.02 105.03L146.1 104.5L145.55 103.86L145.43 103.16L145.74 102.48L146.47 101.88L157.99 95.01L159.04 94.55L160.33 94.28L161.73 94.22L163.1 94.37L164.3 94.74L178.02 100.49L178.94 101.02L179.49 101.67L179.61 102.37L179.3 103.05L178.58 103.65Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M179.61 102.37L179.3 103.05L178.58 103.65L167.06 110.51L166 110.97L164.71 111.25L163.31 111.31L161.95 111.15L160.75 110.79L147.02 105.03L146.1 104.5L145.55 103.86" class="hl-edge-line" />
+<path d="M218.51 111.89L218.82 111.2L219.54 110.6L231.06 103.74L232.12 103.28L233.41 103.01L234.81 102.94L236.17 103.1L237.37 103.46L251.1 109.22L252.02 109.75L252.57 110.4L252.69 111.1L252.69 117.88L252.37 118.57L251.65 119.17L240.13 126.03L239.08 126.49L237.79 126.77L236.39 126.83L235.02 126.67L233.82 126.31L220.09 120.55L219.18 120.02L218.63 119.37L218.51 118.68Z" class="hl-hi-plate" />
+<path d="M240.13 119.24L239.08 119.7L237.79 119.98L236.39 120.04L235.02 119.88L233.82 119.52L220.09 113.76L219.18 113.23L218.63 112.59L218.51 111.89L218.82 111.2L219.54 110.6L231.06 103.74L232.12 103.28L233.41 103.01L234.81 102.94L236.17 103.1L237.37 103.46L251.1 109.22L252.02 109.75L252.57 110.4L252.69 111.1L252.37 111.78L251.65 112.38Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M252.69 111.1L252.37 111.78L251.65 112.38L240.13 119.24L239.08 119.7L237.79 119.98L236.39 120.04L235.02 119.88L233.82 119.52L220.09 113.76L219.18 113.23L218.63 112.59" class="hl-edge-line" />
+<path d="M171.17 113.96L171.48 113.27L172.21 112.67L183.72 105.81L184.78 105.35L186.07 105.08L187.47 105.02L188.83 105.17L190.04 105.53L203.76 111.29L204.68 111.82L205.23 112.47L205.35 113.17L205.35 119.96L205.04 120.64L204.32 121.24L192.8 128.1L191.74 128.56L190.45 128.84L189.05 128.9L187.69 128.74L186.49 128.38L172.76 122.62L171.84 122.09L171.29 121.45L171.17 120.75Z" class="hl-hi-plate" />
+<path d="M192.8 121.31L191.74 121.77L190.45 122.05L189.05 122.11L187.69 121.95L186.49 121.59L172.76 115.83L171.84 115.3L171.29 114.66L171.17 113.96L171.48 113.27L172.21 112.67L183.72 105.81L184.78 105.35L186.07 105.08L187.47 105.02L188.83 105.17L190.04 105.53L203.76 111.29L204.68 111.82L205.23 112.47L205.35 113.17L205.04 113.85L204.32 114.45Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M205.35 113.17L205.04 113.85L204.32 114.45L192.8 121.31L191.74 121.77L190.45 122.05L189.05 122.11L187.69 121.95L186.49 121.59L172.76 115.83L171.84 115.3L171.29 114.66" class="hl-edge-line" />
+<path d="M123.83 119.91L124.15 119.23L124.87 118.62L136.39 111.76L137.45 111.3L138.74 111.03L140.13 110.97L141.5 111.12L142.7 111.48L156.43 117.24L157.35 117.77L157.89 118.42L158.02 119.12L158.02 122.03L157.7 122.71L156.98 123.31L145.46 130.17L144.4 130.63L143.11 130.91L141.72 130.97L140.35 130.81L139.15 130.45L125.42 124.69L124.5 124.16L123.95 123.52L123.83 122.82Z" class="hl-sil" />
+<path d="M158.02 119.12L157.7 119.8L156.98 120.4L145.46 127.26L144.4 127.72L143.11 128L141.72 128.06L140.35 127.9L139.15 127.54L125.42 121.78L124.5 121.25L123.95 120.61" class="hl-lo-line" />
+<path d="M244.24 122.69L244.56 122L245.28 121.4L256.8 114.54L257.86 114.08L259.15 113.8L260.54 113.74L261.91 113.9L263.11 114.26L276.84 120.02L277.76 120.55L278.31 121.2L278.43 121.89L278.43 128.68L278.11 129.37L277.39 129.97L265.87 136.83L264.82 137.29L263.52 137.56L262.13 137.63L260.76 137.47L259.56 137.11L245.83 131.35L244.91 130.82L244.37 130.17L244.24 129.48Z" class="hl-hi-plate" />
+<path d="M265.87 130.04L264.82 130.5L263.52 130.77L262.13 130.84L260.76 130.68L259.56 130.32L245.83 124.56L244.91 124.03L244.37 123.38L244.24 122.69L244.56 122L245.28 121.4L256.8 114.54L257.86 114.08L259.15 113.8L260.54 113.74L261.91 113.9L263.11 114.26L276.84 120.02L277.76 120.55L278.31 121.2L278.43 121.89L278.11 122.58L277.39 123.18Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M278.43 121.89L278.11 122.58L277.39 123.18L265.87 130.04L264.82 130.5L263.52 130.77L262.13 130.84L260.76 130.68L259.56 130.32L245.83 124.56L244.91 124.03L244.37 123.38" class="hl-edge-line" />
+<path d="M196.91 124.76L197.22 124.07L197.94 123.47L209.46 116.61L210.52 116.15L211.81 115.88L213.21 115.81L214.57 115.97L215.78 116.33L229.5 122.09L230.42 122.62L230.97 123.27L231.09 123.96L231.09 130.75L230.78 131.44L230.06 132.04L218.54 138.9L217.48 139.36L216.19 139.64L214.79 139.7L213.43 139.54L212.22 139.18L198.5 133.42L197.58 132.89L197.03 132.24L196.91 131.55Z" class="hl-hi-plate" />
+<path d="M218.54 132.11L217.48 132.57L216.19 132.85L214.79 132.91L213.43 132.75L212.22 132.39L198.5 126.63L197.58 126.1L197.03 125.45L196.91 124.76L197.22 124.07L197.94 123.47L209.46 116.61L210.52 116.15L211.81 115.88L213.21 115.81L214.57 115.97L215.78 116.33L229.5 122.09L230.42 122.62L230.97 123.27L231.09 123.96L230.78 124.65L230.06 125.25Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M231.09 123.96L230.78 124.65L230.06 125.25L218.54 132.11L217.48 132.57L216.19 132.85L214.79 132.91L213.43 132.75L212.22 132.39L198.5 126.63L197.58 126.1L197.03 125.45" class="hl-edge-line" />
+<path d="M149.57 130.71L149.89 130.02L150.61 129.42L162.13 122.56L163.18 122.1L164.48 121.83L165.87 121.77L167.24 121.92L168.44 122.28L182.17 128.04L183.09 128.57L183.63 129.22L183.76 129.92L183.76 132.83L183.44 133.51L182.72 134.11L171.2 140.97L170.14 141.43L168.85 141.71L167.46 141.77L166.09 141.61L164.89 141.25L151.16 135.49L150.24 134.96L149.69 134.32L149.57 133.62Z" class="hl-sil" />
+<path d="M183.76 129.92L183.44 130.6L182.72 131.2L171.2 138.06L170.14 138.52L168.85 138.8L167.46 138.86L166.09 138.7L164.89 138.34L151.16 132.58L150.24 132.05L149.69 131.41" class="hl-lo-line" />
+<path d="M269.98 133.48L270.3 132.8L271.02 132.2L282.54 125.34L283.6 124.88L284.89 124.6L286.28 124.54L287.65 124.7L288.85 125.06L302.58 130.82L303.5 131.35L304.05 131.99L304.17 132.69L304.17 139.48L303.85 140.17L303.13 140.77L291.61 147.63L290.55 148.09L289.26 148.36L287.87 148.42L286.5 148.27L285.3 147.91L271.57 142.15L270.65 141.62L270.11 140.97L269.98 140.27Z" class="hl-hi-plate" />
+<path d="M291.61 140.84L290.55 141.3L289.26 141.57L287.87 141.63L286.5 141.48L285.3 141.12L271.57 135.36L270.65 134.83L270.11 134.18L269.98 133.48L270.3 132.8L271.02 132.2L282.54 125.34L283.6 124.88L284.89 124.6L286.28 124.54L287.65 124.7L288.85 125.06L302.58 130.82L303.5 131.35L304.05 131.99L304.17 132.69L303.85 133.38L303.13 133.98Z" fill="var(--blue-fill)" stroke="none" />
+<path d="M304.17 132.69L303.85 133.38L303.13 133.98L291.61 140.84L290.55 141.3L289.26 141.57L287.87 141.63L286.5 141.48L285.3 141.12L271.57 135.36L270.65 134.83L270.11 134.18" class="hl-edge-line" />
+<path d="M222.65 139.44L222.96 138.75L223.68 138.15L235.2 131.29L236.26 130.83L237.55 130.55L238.95 130.49L240.31 130.65L241.51 131.01L255.24 136.77L256.16 137.3L256.71 137.95L256.83 138.64L256.83 141.55L256.52 142.24L255.79 142.84L244.28 149.7L243.22 150.16L241.93 150.43L240.53 150.5L239.17 150.34L237.96 149.98L224.24 144.22L223.32 143.69L222.77 143.04L222.65 142.35Z" class="hl-sil" />
+<path d="M256.83 138.64L256.52 139.33L255.79 139.93L244.28 146.79L243.22 147.25L241.93 147.52L240.53 147.59L239.17 147.43L237.96 147.07L224.24 141.31L223.32 140.78L222.77 140.13" class="hl-lo-line" />
+<path d="M175.31 141.51L175.63 140.82L176.35 140.22L187.87 133.36L188.92 132.9L190.21 132.62L191.61 132.56L192.98 132.72L194.18 133.08L207.91 138.84L208.82 139.37L209.37 140.02L209.49 140.71L209.49 143.62L209.18 144.31L208.46 144.91L196.94 151.77L195.88 152.23L194.59 152.5L193.19 152.57L191.83 152.41L190.63 152.05L176.9 146.29L175.98 145.76L175.43 145.11L175.31 144.42Z" class="hl-sil" />
+<path d="M209.49 140.71L209.18 141.4L208.46 142L196.94 148.86L195.88 149.32L194.59 149.59L193.19 149.66L191.83 149.5L190.63 149.14L176.9 143.38L175.98 142.85L175.43 142.2" class="hl-lo-line" />
+<path d="M248.39 150.23L248.7 149.55L249.42 148.95L260.94 142.09L262 141.63L263.29 141.35L264.69 141.29L266.05 141.45L267.25 141.81L280.98 147.57L281.9 148.1L282.45 148.74L282.57 149.44L282.57 152.35L282.26 153.03L281.53 153.64L270.01 160.5L268.96 160.96L267.67 161.23L266.27 161.29L264.9 161.14L263.7 160.78L249.98 155.02L249.06 154.49L248.51 153.84L248.39 153.14Z" class="hl-sil" />
+<path d="M282.57 149.44L282.26 150.13L281.53 150.73L270.01 157.59L268.96 158.05L267.67 158.32L266.27 158.38L264.9 158.23L263.7 157.87L249.98 152.11L249.06 151.58L248.51 150.93" class="hl-lo-line" />
+<path d="M201.05 152.3L201.36 151.62L202.09 151.02L213.61 144.16L214.66 143.7L215.95 143.42L217.35 143.36L218.72 143.52L219.92 143.88L233.64 149.64L234.56 150.17L235.11 150.81L235.23 151.51L235.23 154.42L234.92 155.11L234.2 155.71L222.68 162.57L221.62 163.03L220.33 163.3L218.93 163.36L217.57 163.21L216.37 162.85L202.64 157.09L201.72 156.56L201.17 155.91L201.05 155.21Z" class="hl-sil" />
+<path d="M235.23 151.51L234.92 152.2L234.2 152.8L222.68 159.66L221.62 160.12L220.33 160.39L218.93 160.45L217.57 160.3L216.37 159.94L202.64 154.18L201.72 153.65L201.17 153" class="hl-lo-line" />
+<path d="M226.79 163.1L227.1 162.42L227.83 161.82L239.34 154.96L240.4 154.5L241.69 154.22L243.09 154.16L244.45 154.32L245.66 154.68L259.38 160.44L260.3 160.97L260.85 161.61L260.97 162.31L260.97 165.22L260.66 165.9L259.94 166.51L248.42 173.37L247.36 173.83L246.07 174.1L244.67 174.16L243.31 174.01L242.11 173.64L228.38 167.89L227.46 167.36L226.91 166.71L226.79 166.01Z" class="hl-sil" />
+<path d="M260.97 162.31L260.66 162.99L259.94 163.6L248.42 170.46L247.36 170.92L246.07 171.19L244.67 171.25L243.31 171.1L242.11 170.74L228.38 164.98L227.46 164.45L226.91 163.8" class="hl-lo-line" />
+</g>
+    <text x="20" y="266" class="t-mono-tag">DAY · WEEK · MONTH · YEAR</text>
+    <text x="408" y="266" text-anchor="end" class="t-mono-tag">VINTLIN.COM/LIFECOUNT</text>
   </g>
 </svg>
