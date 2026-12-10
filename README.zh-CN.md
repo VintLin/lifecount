@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="LifeCount：只读人生时间可视化工具，支持日/周/月/年网格、7 国 21 阶段预设与沙漏模式">
+  <img src="./assets/readme/hero.svg" width="100%" alt="LifeCount：本地优先的人生时间可视化网页应用，支持日/周/月/年网格、多视觉模式与 7 国 21 阶段预设">
 </p>
 
 <p align="center">
@@ -12,37 +12,48 @@
   <img src="https://img.shields.io/badge/i18n-EN_%2F_%E4%B8%AD%E6%96%87-16A34A?style=flat-square" alt="中英文双语">
 </p>
 
-一个只读的人生时间可视化工具，支持 **日、周、月、年** 四种时间刻度、中英文界面、**7 国 21 条代表性人生阶段预设**，以及 **网格 / 沙漏** 双视觉模式。线上地址：**[vintlin.com/lifecount](https://vintlin.com/lifecount/)**。
+**LifeCount** 是一款本地优先的人生时间可视化网页应用，支持以 **日、周、月、年** 网格与多种沉浸式视图直观呈现已过与剩余时光，并结合个人人生账本、时间预算与 7 国 21 条典型履历参照。立即在线体验：**[vintlin.com/lifecount](https://vintlin.com/lifecount/)**。
 
-## 核心能力
+## 界面预览
 
-| 能力模块 | 说明 |
-| :--- | :--- |
-| **四种时间刻度** | 随时在日、周、月、年网格间切换，过去、现在与未来方格以清晰阶段色与半透明语义区分 |
-| **7 国 21 阶段预设** | 内置中国、美国、法国、英国、俄罗斯、日本与印度按国家分组的预设，支持中英文名称（[`docs/references/lifecount-presets.md`](./docs/references/lifecount-presets.md)） |
-| **网格与沙漏双视图** | 沙漏模式按真实秒数展示人生进度，支持全屏、后台暂停与减少动态效果（[`docs/specs/lifecount-visual-modes.md`](./docs/specs/lifecount-visual-modes.md)） |
-| **纯本地与 URL 优先** | 设置保存在浏览器本地，URL 明确参数优先；零账号、零服务端写入 |
+<p align="center">
+  <a href="https://vintlin.com/lifecount/">
+    <img src="./assets/readme/preview.png" width="100%" alt="LifeCount 网页界面：顶部语言与刻度切换、视觉模式菜单，以及纯本地保存的出生日期起点设置卡片">
+  </a>
+</p>
+
+## 核心功能
+
+- **四种时间刻度**：随时在日、周、月、年网格间切换，以清晰阶段色区分过去、高亮标注当下、半透明呈现未来。
+- **多种沉浸式视觉模式**：除方块网格外，还支持沙漏、蜡烛、日光、建房、树木与竹子视图，并提供全屏、后台暂停与减少动态效果支持。
+- **个人账本、时间预算与重要的人**：直接在网格上记录个人阶段与具体日期事件，测算扣除睡眠与工作后的纯自由时间，并查看与父母、伴侣、孩子等重要的人的剩余交集。
+- **7 国 21 阶段预设与名人履历**：内置中国、美国、法国、英国、俄罗斯、日本、印度典型人生参照与公开名人履历，只读浏览且不会覆盖个人记录。
+- **中英文双语与纯本地存储**：完整支持中英文切换，所有数据保存在浏览器本地，支持 JSON 导入导出备份与 URL 参数直达，零账号、零服务端写入。
 
 ## 快速开始
+
+安装依赖并启动本地 Astro 开发服务器：
 
 ```bash
 npm install
 npm run dev
 ```
 
-打开 `http://localhost:4321/lifecount/`。检查、构建并发布到 GitHub Pages（`gh-pages` 分支）：
+打开 `http://localhost:4321/lifecount/`。运行类型检查、逻辑测试、生产构建或发布到 GitHub Pages（`gh-pages` 分支）：
 
 ```bash
 npm run check
+npm run test:logic
 npm run build
 npm run deploy:pages
 ```
 
-## 架构与边界
+## 架构与文档
 
-- 纯静态 Astro 站点，固定部署在 `https://vintlin.com/lifecount/`；默认出生日期 `1995-01-01`，最高年龄 `85`。
-- 退休阶段为用于时间可视化的简化示意，不代表个人养老金资格或精确法定退休结论（见 [`docs/references/lifecount-retirement.md`](./docs/references/lifecount-retirement.md)）。
-- 严格只读前端，不读取或写入外部任务或账号数据。
+LifeCount 是通过 GitHub Pages 部署在 `https://vintlin.com/lifecount/` 的纯静态 Astro 站点，个人数据保存在浏览器本地，URL 查询参数可临时优先预览而不覆盖本地记录。
+
+- **数据与精度边界**：纯前端本地优先，不读取或写入任何外部账号或任务数据；国家预设中的退休阶段为用于时间可视化的简化示意，不构成法定退休或养老金结论（见 [`docs/references/lifecount-retirement.md`](./docs/references/lifecount-retirement.md)）。
+- **项目文档**：[`GLOSSARY.md`](./GLOSSARY.md) · [`docs/references/lifecount-presets.md`](./docs/references/lifecount-presets.md) · [`docs/specs/lifecount-visual-modes.md`](./docs/specs/lifecount-visual-modes.md) · [`docs/specs/lifecount-personal-ledger-and-time-budget.md`](./docs/specs/lifecount-personal-ledger-and-time-budget.md)。
 
 ## Star History
 
