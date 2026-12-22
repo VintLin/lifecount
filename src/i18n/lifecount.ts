@@ -38,6 +38,7 @@ export interface LifeCountMessages {
   summaryElapsed: (elapsed: string, total: string, unit: string, percentage: string) => string;
   summaryLifeScale: (summers: string, weekends: string) => string;
   skipToMain: string;
+  snapshotShare: string;
   dateRangeSeparator: string;
   ongoing: string;
   cellStatus: Record<"elapsed" | "current" | "future", string>;
@@ -108,6 +109,7 @@ const zhCN: LifeCountMessages = {
   summaryElapsed: (elapsed, total, unit, percentage) => `已过去 ${elapsed} / ${total} ${unit} · ${percentage}`,
   summaryLifeScale: (summers, weekends) => `约剩 ${summers} 个夏天 · ${weekends} 个周末`,
   skipToMain: "跳到主要内容",
+  snapshotShare: "生成此刻快照",
   dateRangeSeparator: " 至 ",
   ongoing: "进行中",
   cellStatus: {
@@ -224,6 +226,7 @@ const en: LifeCountMessages = {
   summaryElapsed: (elapsed, total, unit, percentage) => `${elapsed} / ${total} ${unit} elapsed · ${percentage}`,
   summaryLifeScale: (summers, weekends) => `~${summers} summers · ${weekends} weekends ahead`,
   skipToMain: "Skip to main content",
+  snapshotShare: "Create moment snapshot",
   dateRangeSeparator: " to ",
   ongoing: "Present",
   cellStatus: {

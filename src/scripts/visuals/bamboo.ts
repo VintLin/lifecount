@@ -56,7 +56,10 @@ export function createBamboo(host: HTMLElement): HourglassRenderer {
     const winter = month < 2 || month === 11;
     const wet = Math.max(0, Math.sin((Date.now() / 210000) * Math.PI * 2));
     const decline = phase(progress, 0.7, 1);
-    ctx.fillStyle = winter ? "#e8ebe3" : "#e9e8dc";
+    const dark = document.documentElement.classList.contains("dark");
+    ctx.fillStyle = dark
+      ? (winter ? "#232829" : "#222520")
+      : (winter ? "#e8ebe3" : "#e9e8dc");
     ctx.beginPath();
     ctx.ellipse(162, 211, 42, 2, 0, 0, Math.PI * 2);
     ctx.fill();

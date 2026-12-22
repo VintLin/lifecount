@@ -24,6 +24,13 @@ function paletteAt(progress: number) {
   });
 }
 
+function headerToneForPalette(stops: number[][]): "light" | "dark" {
+  // Sample upper-sky luminance where the floating header and summary live.
+  const luminance = (rgb: number[]) => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  const topLuma = luminance(stops[0]) * 0.65 + luminance(stops[1]) * 0.35;
+  return topLuma >= 122 ? "light" : "dark";
+}
+
 // Life progress is the only clock for the sun. Animation time moves haze only.
 export function createDaylight(
   host: HTMLElement,
@@ -33,9 +40,12 @@ export function createDaylight(
     progress = 0,
     active = false,
     paused = false;
+  const pageRoot = host.closest<HTMLElement>("[data-lifecount]");
   const apply = () => {
+    const stops = paletteAt(progress);
+    if (pageRoot) pageRoot.dataset.daylightTone = headerToneForPalette(stops);
     if (!backend)
-      host.style.background = `linear-gradient(to bottom, ${paletteAt(progress)
+      host.style.background = `linear-gradient(to bottom, ${stops
         .map((rgb) => `rgb(${rgb.join(" ")})`)
         .join(", ")})`;
     backend?.update(progress, active);
@@ -74,6 +84,7 @@ export function createDaylight(
       backend?.destroy();
       host.style.removeProperty("background");
       delete host.dataset.skyRenderer;
+      if (pageRoot) delete pageRoot.dataset.daylightTone;
     },
   };
 }
@@ -86,6 +97,7 @@ function buildSky(T: typeof Three, host: HTMLElement): HourglassRenderer {
     canvas,
     antialias: false,
     alpha: false,
+    preserveDrawingBuffer: true,
     powerPreference: "low-power",
   });
   host.append(canvas);

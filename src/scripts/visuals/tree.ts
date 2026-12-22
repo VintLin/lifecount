@@ -169,11 +169,18 @@ export function createTree(host: HTMLElement): HourglassRenderer {
     const wind = 0.65 + Math.sin(time * 0.71) * 0.38 + moisture * 0.65;
     const growth = clamp(progress / 0.56) ** 0.68;
     const autumnTint = clamp((month - 8) * 1.35);
-    const ground = winter
-      ? ["#cdcbbc", "#e4e3d8", "#b9bcae"]
-      : wet
-        ? ["#939679", "#b2af8a", "#797e64"]
-        : ["#adae85", "#c9c69a", "#959b77"];
+    const dark = document.documentElement.classList.contains("dark");
+    const ground = dark
+      ? (winter
+        ? ["#3c3f3b", "#4c504a", "#2e312d"]
+        : wet
+          ? ["#393d32", "#474b3d", "#2c3027"]
+          : ["#45493a", "#565a47", "#363b2f"])
+      : (winter
+        ? ["#cdcbbc", "#e4e3d8", "#b9bcae"]
+        : wet
+          ? ["#939679", "#b2af8a", "#797e64"]
+          : ["#adae85", "#c9c69a", "#959b77"]);
     for (const s of specks.slice(0, 110)) {
       const width = 5 + growth * 42;
       dot(

@@ -43,11 +43,12 @@ import {
   type LifeCellStatus
 } from "@/utils/lifecount";
 import {
-  normalizeBirthYear,
   splitPersonalStage,
   validatePersonalStages,
   type PersonalStage
 } from "@/utils/lifecount-personal";
+import { showConfirmDialog, showToast } from "@/scripts/lifecount-feedback";
+import { openSnapshotModal } from "@/scripts/lifecount-snapshot";
 import {
   lifeCountryAnnotations,
   lifeCountryWikiSources,
@@ -789,6 +790,7 @@ function renderStaticCopy(
   setLabel(root, "[data-lifecount-celebrity-annotations-toggle]", messages.celebrityDeathsToggle);
   setLabel(root, "[data-lifecount-biography-toggle]", messages.biographyToggle);
   setLabel(root, "[data-lifecount-github]", messages.githubRepository);
+  setLabel(root, "[data-lifecount-share]", messages.snapshotShare);
   setLabel(
     root,
     "[data-lifecount-theme]",
@@ -1588,36 +1590,6 @@ function setupPersonalControls(
     persist();
   });
 
-  root.querySelector<HTMLButtonElement>("[data-person-add]")?.addEventListener("click", () => {
-    const name = window.prompt(state.locale === "en" ? "Name" : "姓名", "")?.trim();
-    if (!name) return;
-    const input = window.prompt(state.locale === "en" ? "Birth date YYYY-MM-DD or year" : "出生日期 YYYY-MM-DD 或年份", "");
-    if (!input) return;
-    const normalized = /^\d{4}$/.test(input) ? normalizeBirthYear(input) : { date: input, approximate: false };
-    if (!normalized) return;
-    const roleInput = window.prompt(state.locale === "en" ? "Role: mother, father, partner, child, or custom" : "关系：母亲、父亲、伴侣、孩子或自定义", "custom");
-    const role = roleInput === "mother" || roleInput === "母亲"
-      ? "mother"
-      : roleInput === "father" || roleInput === "父亲"
-        ? "father"
-        : roleInput === "partner" || roleInput === "伴侣"
-          ? "partner"
-          : roleInput === "child" || roleInput === "孩子"
-            ? "child"
-            : "custom";
-    state.ledger.importantPeople.push({
-      id: nextPersonalId("person"),
-      role,
-      name,
-      birthDate: normalized.date,
-      approximateBirthDate: normalized.approximate,
-      targetAge: role === "child" ? 18 : 80,
-      annualMeetings: 12,
-      pinned: state.ledger.importantPeople.filter((person) => person.pinned).length < 2
-    });
-    persist();
-  });
-
   const prepareTemplateDialog = (kind: "stages" | "events") => {
     state.personalImportKind = kind;
     renderPersonalImportOptions(root, config, state, kind);
@@ -1677,7 +1649,10 @@ function setupPersonalControls(
       : [...state.ledger.stages, nextStage];
     const result = validatePersonalStages(nextStages);
     if (!result.ok) {
-      window.alert(state.locale === "en" ? "The stage overlaps another stage." : "这个阶段与已有阶段重叠。");
+      showToast(
+        state.locale === "en" ? "The stage overlaps another stage." : "这个阶段与已有阶段重叠。",
+        "error"
+      );
       return;
     }
     state.ledger.stages = result.stages;
@@ -1705,7 +1680,7 @@ function setupPersonalControls(
     closePersonalDialogs(root, source);
     persist();
   });
-  root.querySelectorAll<HTMLButtonElement>("[data-personal-template-confirm]").forEach((button) => button.addEventListener("click", (event) => {
+  root.querySelectorAll<HTMLButtonElement>("[data-personal-template-confirm]").forEach((button) => button.addEventListener("click", async (event) => {
     const source = event.currentTarget as HTMLButtonElement;
     const dialog = source.closest<HTMLElement>("[data-personal-template-dialog]");
     const kind = dialog?.dataset.personalTemplateDialog;
@@ -1715,7 +1690,17 @@ function setupPersonalControls(
     state.ledger.typical.presetId = preset.id;
     const birthday = state.ledger.profile.birthday || config.birthday;
     if (kind === "stages") {
-      if (state.ledger.stages.length && !window.confirm(state.locale === "en" ? "Replace your existing stages?" : "要覆盖现有的人生阶段吗？")) return;
+      if (state.ledger.stages.length) {
+        const confirmed = await showConfirmDialog({
+          title: state.locale === "en" ? "Replace existing stages?" : "覆盖现有的人生阶段？",
+          message: state.locale === "en"
+            ? "Importing a template will replace your current personal stages."
+            : "导入典型模板将替换你当前保存的个人人生阶段。",
+          confirmLabel: state.locale === "en" ? "Replace" : "确认覆盖",
+          cancelLabel: state.locale === "en" ? "Cancel" : "取消"
+        });
+        if (!confirmed) return;
+      }
       const sourceStages = stageDatesForPreset(birthday, preset, state.gender);
       state.ledger.stages = sourceStages.map((stage) => ({ id: nextPersonalId("stage"), title: localizedStageTitle(stage, lifeCountMessages[state.locale], state.locale), startDate: stage.startDate, endDate: stage.endDate === OPEN_ENDED_STAGE_END_DATE ? null : stage.endDate, color: stage.color, ongoing: stage.endDate === OPEN_ENDED_STAGE_END_DATE }));
     } else {
@@ -1734,6 +1719,7 @@ function setupPersonalControls(
     link.download = "lifecount-backup-v2.json";
     link.click();
     URL.revokeObjectURL(link.href);
+    showToast(state.locale === "en" ? "Backup exported." : "已导出本地备份。");
   });
   const importButton = root.querySelector<HTMLButtonElement>("[data-personal-import]");
   const importFile = root.querySelector<HTMLInputElement>("[data-personal-import-file]");
@@ -1743,15 +1729,24 @@ function setupPersonalControls(
     if (!file) return;
     try {
       const imported = parsePersonalLedgerBackup(await file.text());
-      if (!window.confirm(state.locale === "en" ? "Replace current personal data with this backup?" : "要用这个备份替换当前个人数据吗？")) return;
+      const confirmed = await showConfirmDialog({
+        title: state.locale === "en" ? "Restore from backup?" : "从备份恢复个人数据？",
+        message: state.locale === "en"
+          ? "This will replace your current local stages, events, and preferences."
+          : "确认后将用此备份替换当前浏览器中的个人阶段、事件与偏好设置。",
+        confirmLabel: state.locale === "en" ? "Restore" : "确认恢复",
+        cancelLabel: state.locale === "en" ? "Cancel" : "取消"
+      });
+      if (!confirmed) return;
       state.ledger = imported;
       state.ledger.personalRecordsVisible = true;
       state.ledger.budgetPerspectiveVisible = false;
       state.birthday = imported.profile.birthday;
       if (imported.profile.displayAge) config.displayAge = imported.profile.displayAge;
       persist();
+      showToast(state.locale === "en" ? "Backup restored." : "已恢复备份数据。");
     } catch {
-      window.alert(state.locale === "en" ? "This backup is invalid." : "这个备份文件无效。");
+      showToast(state.locale === "en" ? "This backup file is invalid." : "这个备份文件无效，未修改现有数据。", "error");
     } finally {
       importFile.value = "";
     }
@@ -1840,43 +1835,6 @@ function setupPersonalControls(
         dispatchGridRipple(map, Number(matchingCell.dataset.index ?? 0));
       }
       return;
-    }
-    const togglePin = target.closest<HTMLButtonElement>("[data-person-toggle-pin]");
-    if (togglePin) {
-      const person = state.ledger.importantPeople.find((item) => item.id === togglePin.dataset.personTogglePin);
-      if (!person) return;
-      if (!person.pinned && state.ledger.importantPeople.filter((item) => item.pinned).length >= 2) {
-        window.alert(state.locale === "en" ? "Pin up to two people." : "最多置顶两位重要的人。");
-        return;
-      }
-      person.pinned = !person.pinned;
-      persist();
-      return;
-    }
-    const editPerson = target.closest<HTMLButtonElement>("[data-person-edit]");
-    if (editPerson) {
-      const person = state.ledger.importantPeople.find((item) => item.id === editPerson.dataset.personEdit);
-      if (!person) return;
-      const name = window.prompt(state.locale === "en" ? "Name" : "姓名", person.name)?.trim();
-      if (!name) return;
-      const birthInput = window.prompt(state.locale === "en" ? "Birth date YYYY-MM-DD or year" : "出生日期 YYYY-MM-DD 或年份", person.approximateBirthDate ? person.birthDate.slice(0, 4) : person.birthDate);
-      if (!birthInput) return;
-      const normalized = /^\d{4}$/.test(birthInput) ? normalizeBirthYear(birthInput) : { date: birthInput, approximate: false };
-      if (!normalized) return;
-      const targetAge = Number(window.prompt(state.locale === "en" ? "Target age" : "目标年龄", String(person.targetAge)));
-      const annualMeetings = Number(window.prompt(state.locale === "en" ? "Meetings per year" : "每年相处次数", String(person.annualMeetings)));
-      if (!Number.isFinite(targetAge) || !Number.isFinite(annualMeetings)) return;
-      state.ledger.importantPeople = state.ledger.importantPeople.map((item) => item.id === person.id
-        ? { ...item, name, birthDate: normalized.date, approximateBirthDate: normalized.approximate, targetAge, annualMeetings }
-        : item);
-      persist();
-      return;
-    }
-    const deletePerson = target.closest<HTMLButtonElement>("[data-person-delete]");
-    if (deletePerson) {
-      if (!window.confirm(state.locale === "en" ? "Delete this person?" : "删除这位重要的人吗？")) return;
-      state.ledger.importantPeople = state.ledger.importantPeople.filter((item) => item.id !== deletePerson.dataset.personDelete);
-      persist();
     }
   });
 }
@@ -3552,6 +3510,10 @@ function render(
     messages,
     enabled: !state.biographyId && !(personalView && !profileReady)
   });
+  const shareButton = root.querySelector<HTMLButtonElement>("[data-lifecount-share]");
+  if (shareButton) {
+    shareButton.hidden = personalView && !profileReady;
+  }
   const settingsButton = root.querySelector<HTMLButtonElement>("[data-lifecount-settings]");
   const combinedAnnotationToggle = root.querySelector<HTMLButtonElement>("[data-lifecount-stage-annotations-toggle]");
   const stageAnnotationToggle = root.querySelector<HTMLButtonElement>("[data-lifecount-typical-stage-toggle]");
@@ -3956,6 +3918,67 @@ export function initLifeCount() {
       select.value = nextUnit;
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });
+  });
+
+  root.querySelector<HTMLButtonElement>("[data-lifecount-share]")?.addEventListener("click", () => {
+    const today = localDay();
+    const biography = biographyById(state.biographyId);
+    const personalView = !biography && state.ledger.activeView === "me";
+    const typicalView = !biography && state.ledger.activeView === "typical";
+    const profileReady = Boolean(state.ledger.profile.birthday && state.ledger.profile.displayAge);
+    if (personalView && !profileReady) return;
+    const preset = validPreset(config, typicalView ? state.ledger.typical.presetId : state.presetId);
+    const birthday = personalView ? state.ledger.profile.birthday : state.birthday;
+    const displayAge = personalView ? state.ledger.profile.displayAge ?? config.displayAge : config.displayAge;
+    const messages = lifeCountMessages[state.locale];
+    const stages = personalView
+      ? personalStagesForGrid(state.ledger.stages, messages)
+      : biography
+        ? stageDatesForBiography(birthday, biography)
+        : stageDatesForPreset(birthday, preset, state.gender);
+    const cells = biography?.deathDate
+      ? lifeCellsUntil(birthday, addDays(biography.deathDate, 1), state.unit)
+      : lifeCells(birthday, displayAge, state.unit);
+    const lifeEnd = biography?.deathDate ?? today;
+    const elapsed = cells.filter((cell) => cell.end < lifeEnd).length;
+    const age = ageAt(birthday, lifeEnd);
+    const progressText = `${new Intl.NumberFormat(state.locale, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    }).format(cells.length ? (elapsed / cells.length) * 100 : 0)}%`;
+    const unitLabel = cells.length === 1 ? messages.units[state.unit].one : messages.units[state.unit].other;
+    const horizonEnd = anniversary(birthday, displayAge * 12);
+    const scale = !biography?.deathDate ? remainingLifeScale(today, horizonEnd) : { summers: 0, weekends: 0 };
+    const visualStage = root.querySelector<HTMLElement>("[data-lifecount-visual-stage]");
+    const activeMode: VisualMode = biography ? "grid" : state.visualMode;
+    const visualCanvas = activeMode === "hourglass" || activeMode === "candle"
+      ? root.querySelector<HTMLCanvasElement>("[data-lifecount-hourglass-canvas]")
+      : visualStage?.querySelector<HTMLCanvasElement>("canvas:not([data-lifecount-hourglass-canvas])") ?? null;
+
+    openSnapshotModal(() => ({
+      locale: state.locale,
+      messages,
+      mode: activeMode,
+      unit: state.unit,
+      ageText: messages.summaryAge(age),
+      summaryText: `${elapsed.toLocaleString(state.locale)} / ${cells.length.toLocaleString(state.locale)} ${unitLabel}`,
+      scaleText: scale.summers > 0 || scale.weekends > 0
+        ? messages.summaryLifeScale(
+          scale.summers.toLocaleString(state.locale),
+          scale.weekends.toLocaleString(state.locale)
+        )
+        : "",
+      progressText,
+      birthday,
+      displayAge,
+      today,
+      cells,
+      stages,
+      events: state.ledger.events,
+      showEvents: personalView,
+      visualCanvas,
+      visualStage
+    }));
   });
 
   let resizeFrame = 0;

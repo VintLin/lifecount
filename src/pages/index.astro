@@ -95,6 +95,19 @@ const schema = {
           <button type="button" class="lifecount-header-button lifecount-visual-fullscreen" data-lifecount-visual-fullscreen hidden aria-label={messages.visualFullscreen} title={messages.visualFullscreen}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg>
           </button>
+          <button
+            type="button"
+            class="lifecount-header-button lifecount-header-button-subtle lifecount-share-button"
+            data-lifecount-share
+            aria-label={messages.snapshotShare}
+            title={messages.snapshotShare}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"></path>
+              <path d="m8 7 4-4 4 4"></path>
+              <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
+            </svg>
+          </button>
           <ButtonRoot
             class="lifecount-header-button lifecount-settings-button"
             type="button"
@@ -1007,6 +1020,39 @@ const schema = {
   [data-daylight-bg] .lifecount-select-menu {
     background: var(--surface);
     color: var(--ink);
+  }
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-brand-root {
+    color: rgba(12, 20, 36, 0.72);
+    text-shadow: 0 1px 8px rgba(255, 255, 255, 0.35);
+  }
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-brand-root:hover,
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-brand-root:focus-visible {
+    color: #09090b;
+  }
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-brand-sep {
+    color: rgba(12, 20, 36, 0.45);
+    text-shadow: none;
+  }
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-brand-title,
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-summary strong {
+    color: rgba(12, 20, 36, 0.92);
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.32);
+  }
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-summary span {
+    color: rgba(12, 20, 36, 0.76);
+    text-shadow: 0 1px 8px rgba(255, 255, 255, 0.28);
+  }
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-header-button {
+    border-color: rgba(12, 20, 36, 0.14);
+    background: rgba(255, 255, 255, 0.44);
+    color: rgba(12, 20, 36, 0.86);
+  }
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-header-button:hover,
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-header-button:focus-visible,
+  [data-daylight-bg][data-daylight-tone="light"] .lifecount-header-button[aria-expanded="true"] {
+    border-color: rgba(12, 20, 36, 0.24);
+    background: rgba(255, 255, 255, 0.68);
+    color: #09090b;
   }
   [data-daylight-bg] .lifecount-visual-stage > .lifecount-visual-fullscreen {
     top: auto;
@@ -3021,6 +3067,240 @@ const schema = {
   .lifecount-page:has([data-lifecount-onboarding]:not([hidden])) .lifecount-unit-select,
   .lifecount-page:has([data-lifecount-onboarding]:not([hidden])) .lifecount-visual-select {
     opacity: 0.45;
+  }
+
+  .lifecount-page:has([data-lifecount-onboarding]:not([hidden])) .lifecount-share-button {
+    display: none;
+  }
+
+  .lifecount-share-button[hidden] {
+    display: none;
+  }
+
+  /* Toast & editorial confirmation modal */
+  .lifecount-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 260;
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: 0.55rem 0.95rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 14px 32px -14px rgb(9 9 11 / 0.35);
+    transform: translateX(-50%);
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .lifecount-toast[data-tone="error"] {
+    border-color: rgba(220, 38, 38, 0.35);
+    background: #991b1b;
+    color: #fef2f2;
+  }
+
+  .lifecount-toast.is-leaving {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+
+  .lifecount-confirm-backdrop,
+  .lifecount-snapshot-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(9, 9, 11, 0.34);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  html.dark .lifecount-confirm-backdrop,
+  html.dark .lifecount-snapshot-backdrop {
+    background: rgba(0, 0, 0, 0.62);
+  }
+
+  .lifecount-confirm-card {
+    display: grid;
+    gap: 0.75rem;
+    width: min(21rem, 100%);
+    padding: 1.15rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 50px -20px rgb(9 9 11 / 0.28);
+  }
+
+  .lifecount-confirm-card h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: var(--weight-medium);
+  }
+
+  .lifecount-confirm-card p {
+    margin: 0;
+    color: var(--body);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .lifecount-confirm-actions,
+  .lifecount-snapshot-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .lifecount-confirm-actions button,
+  .lifecount-snapshot-actions button {
+    min-height: 2.25rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+  }
+
+  .lifecount-confirm-actions .lifecount-popover-button-secondary:hover,
+  .lifecount-snapshot-actions .lifecount-popover-button-secondary:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-subtle);
+  }
+
+  .lifecount-confirm-actions .lifecount-popover-button-primary,
+  .lifecount-snapshot-actions .lifecount-popover-button-primary {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .lifecount-confirm-actions .lifecount-popover-button-primary:hover,
+  .lifecount-snapshot-actions .lifecount-popover-button-primary:hover {
+    opacity: 0.88;
+  }
+
+  /* Moment Snapshot Modal */
+  .lifecount-snapshot-modal {
+    display: grid;
+    gap: 0.9rem;
+    width: min(26rem, 100%);
+    max-height: min(92dvh, 46rem);
+    overflow: auto;
+    padding: 1.15rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 28px 60px -22px rgb(9 9 11 / 0.3);
+  }
+
+  .lifecount-snapshot-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .lifecount-snapshot-header h3 {
+    margin: 0.15rem 0 0;
+    font-size: 0.98rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.01em;
+  }
+
+  .lifecount-snapshot-preview {
+    display: grid;
+    place-items: center;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-subtle);
+  }
+
+  .lifecount-snapshot-canvas {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: min(46dvh, 22rem);
+    height: auto;
+    border-radius: 0.65rem;
+    box-shadow: 0 16px 36px -18px rgb(9 9 11 / 0.25);
+  }
+
+  .lifecount-snapshot-controls {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .lifecount-snapshot-control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--body);
+  }
+
+  .lifecount-snapshot-pills {
+    display: inline-flex;
+    gap: 0.2rem;
+    padding: 0.18rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+  }
+
+  .lifecount-snapshot-pill {
+    min-width: 3rem;
+    height: 1.75rem;
+    padding: 0 0.65rem;
+    border: 0;
+    border-radius: calc(var(--radius-md) - 0.15rem);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .lifecount-snapshot-pill[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: var(--weight-medium);
+    box-shadow: 0 1px 2px rgb(9 9 11 / 0.1);
+  }
+
+  html.dark .lifecount-snapshot-pill[aria-pressed="true"] {
+    background: #2b2b31;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  }
+
+  .lifecount-snapshot-actions {
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .lifecount-snapshot-actions button {
+    flex: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lifecount-toast {
+      transition: none;
+    }
   }
 
   .lifecount-onboarding {
