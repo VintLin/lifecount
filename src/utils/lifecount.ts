@@ -369,3 +369,23 @@ export function formatCellLabel(
 
   return `${formatLifeDate(cell.start, locale)}${messages.dateRangeSeparator}${formatLifeDate(cell.end, locale)} · ${details.join(" · ")}`;
 }
+
+export function remainingLifeScale(today: string, lifeEnd: string): {
+  summers: number;
+  weekends: number;
+} {
+  if (lifeEnd <= today) return { summers: 0, weekends: 0 };
+  const remainingDays = Math.max(
+    0,
+    Math.floor((parseDay(lifeEnd).getTime() - parseDay(today).getTime()) / DAY)
+  );
+  const weekends = Math.floor(remainingDays / 7);
+  const startYear = Number(today.slice(0, 4));
+  const endYear = Number(lifeEnd.slice(0, 4));
+  let summers = 0;
+  for (let year = startYear; year <= endYear; year += 1) {
+    const anchor = `${String(year).padStart(4, "0")}-07-01`;
+    if (anchor > today && anchor <= lifeEnd) summers += 1;
+  }
+  return { summers, weekends };
+}

@@ -231,6 +231,9 @@ export function setupVisualMode(root: HTMLElement, onModeChange: (mode: VisualMo
             }));
             root.querySelector<HTMLElement>("[data-lifecount-age]")?.toggleAttribute("hidden", active());
             root.querySelector<HTMLElement>("[data-lifecount-summary]")?.toggleAttribute("hidden", active());
+            if (active()) {
+                root.querySelector<HTMLElement>("[data-lifecount-scale]")?.setAttribute("hidden", "");
+            }
             summary?.toggleAttribute("hidden", !active());
             root.querySelector<HTMLElement>("[data-lifecount-summary-region]")?.setAttribute("aria-live", active() ? "off" : "polite");
             map?.toggleAttribute("hidden", active());

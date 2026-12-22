@@ -53,7 +53,33 @@ const ogImageUrl = new URL(`${import.meta.env.BASE_URL}og-default.svg`, siteRoot
         document.documentElement.classList.toggle("dark", isDark);
         document
           .querySelector('meta[name="theme-color"]')
-          ?.setAttribute("content", isDark ? "#050505" : "#ffffff");
+          ?.setAttribute("content", isDark ? "#0c0c0e" : "#ffffff");
+
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const hasOverlay = Boolean(params.get("biography") || params.get("preset"));
+          let needsOnboarding = !hasOverlay;
+          if (needsOnboarding) {
+            const rawV2 = localStorage.getItem("lifecount-personal-v2");
+            if (rawV2) {
+              const parsed = JSON.parse(rawV2);
+              const hasProfile = Boolean(parsed?.profile?.birthday && parsed?.profile?.displayAge);
+              const isTypical = parsed?.activeView === "typical";
+              if (hasProfile || isTypical) needsOnboarding = false;
+            } else {
+              const rawV1 = localStorage.getItem("lifecount-settings-v1");
+              if (rawV1) {
+                const legacy = JSON.parse(rawV1);
+                if (legacy?.birthday && legacy?.displayAge) needsOnboarding = false;
+              }
+            }
+          }
+          if (needsOnboarding) {
+            document.documentElement.dataset.lifecountPreOnboarding = "true";
+          }
+        } catch {
+          // Ignore storage access failures; client script resolves initial state.
+        }
       })();
     </script>
     <title>{title}</title>
@@ -85,7 +111,8 @@ const ogImageUrl = new URL(`${import.meta.env.BASE_URL}og-default.svg`, siteRoot
     )}
   </head>
   <body data-background-visible="true">
-    <main class="lifecount-standalone-main">
+    <a class="skip-to-main" href="#lifecount-main" data-skip-to-main>跳到主要内容</a>
+    <main class="lifecount-standalone-main" id="lifecount-main" tabindex="-1">
       <slot />
     </main>
     <div class="progressive-blur-bottom" aria-hidden="true">

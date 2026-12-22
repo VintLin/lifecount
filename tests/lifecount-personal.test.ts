@@ -11,6 +11,7 @@ import {
   readPersonalLedger,
   type PersonalLedger
 } from "../src/data/lifecount-personal.ts";
+import { remainingLifeScale } from "../src/utils/lifecount.ts";
 import {
   calculateEquivalentFreeWeeks,
   calculateFreeHours,
@@ -181,4 +182,19 @@ test("backup parsing accepts a round trip and rejects malformed data", () => {
   };
   assert.deepEqual(parsePersonalLedgerBackup(exportPersonalLedger(ledger)), ledger);
   assert.throws(() => parsePersonalLedgerBackup("{}"));
+});
+
+test("remainingLifeScale counts remaining summers and weekends safely", () => {
+  assert.deepEqual(remainingLifeScale("2026-06-30", "2027-07-01"), {
+    summers: 2,
+    weekends: 52
+  });
+  assert.deepEqual(remainingLifeScale("2026-07-01", "2027-07-01"), {
+    summers: 1,
+    weekends: 52
+  });
+  assert.deepEqual(remainingLifeScale("2080-01-01", "2075-01-01"), {
+    summers: 0,
+    weekends: 0
+  });
 });

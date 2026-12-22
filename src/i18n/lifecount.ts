@@ -36,6 +36,8 @@ export interface LifeCountMessages {
   legend: string;
   summaryAge: (age: number) => string;
   summaryElapsed: (elapsed: string, total: string, unit: string, percentage: string) => string;
+  summaryLifeScale: (summers: string, weekends: string) => string;
+  skipToMain: string;
   dateRangeSeparator: string;
   ongoing: string;
   cellStatus: Record<"elapsed" | "current" | "future", string>;
@@ -104,6 +106,8 @@ const zhCN: LifeCountMessages = {
   legend: "图例",
   summaryAge: (age) => `${age} 岁`,
   summaryElapsed: (elapsed, total, unit, percentage) => `已过去 ${elapsed} / ${total} ${unit} · ${percentage}`,
+  summaryLifeScale: (summers, weekends) => `约剩 ${summers} 个夏天 · ${weekends} 个周末`,
+  skipToMain: "跳到主要内容",
   dateRangeSeparator: " 至 ",
   ongoing: "进行中",
   cellStatus: {
@@ -218,6 +222,8 @@ const en: LifeCountMessages = {
   legend: "Legend",
   summaryAge: (age) => `${age} ${age === 1 ? "year" : "years"} old`,
   summaryElapsed: (elapsed, total, unit, percentage) => `${elapsed} / ${total} ${unit} elapsed · ${percentage}`,
+  summaryLifeScale: (summers, weekends) => `~${summers} summers · ${weekends} weekends ahead`,
+  skipToMain: "Skip to main content",
   dateRangeSeparator: " to ",
   ongoing: "Present",
   cellStatus: {

@@ -37,6 +37,7 @@ import {
   lifeCellsUntil,
   localDay,
   OPEN_ENDED_STAGE_END_DATE,
+  remainingLifeScale,
   stageDatesForPreset,
   type LifeCell,
   type LifeCellStatus
@@ -813,6 +814,9 @@ function renderStaticCopy(
   const drawer = root.querySelector<HTMLDialogElement>("[data-lifecount-stages-drawer]");
   drawer?.setAttribute("aria-label", messages.stages);
   root.querySelector<HTMLSelectElement>("[data-lifecount-unit-select]")?.setAttribute("aria-label", messages.selectUnit);
+  root.querySelector<HTMLElement>("[data-lifecount-unit-segments]")?.setAttribute("aria-label", messages.selectUnit);
+  const skipLink = document.querySelector<HTMLAnchorElement>("[data-skip-to-main]");
+  if (skipLink) skipLink.textContent = messages.skipToMain;
 }
 
 function closeCustomSelectMenus(root: HTMLElement) {
@@ -1102,11 +1106,6 @@ function personalEventThemeColor(color: LifeColor) {
   return PERSONAL_EVENT_THEME_COLORS[color];
 }
 
-function promptPersonalColor(locale: LifeCountLocale, current: LifeColor) {
-  const value = window.prompt(locale === "en" ? `Color: ${PERSONAL_COLORS.join(", ")}` : `颜色：${PERSONAL_COLORS.join("、")}`, current);
-  return value && PERSONAL_COLORS.includes(value as LifeColor) ? value as LifeColor : current;
-}
-
 function renderPersonalImportOptions(root: HTMLElement, config: LifeCountConfig, state: LifeCountState, kind: "stages" | "events") {
   const dialog = root.querySelector<HTMLElement>(`[data-personal-template-dialog="${kind}"]`);
   const countrySelect = dialog?.querySelector<HTMLSelectElement>("[data-personal-import-country]");
@@ -1165,6 +1164,12 @@ function setupSettings(root: HTMLElement, config: LifeCountConfig, state: LifeCo
   const biographyDisplayAge = root.querySelector<HTMLInputElement>("[data-lifecount-biography-display-age]");
   if (!dialogRoot || !dialog || !button || !birthday || !displayAge || !biographyDisplayAge) return;
   const dialogController = createDialog(dialogRoot);
+  if (!dialogController.getOpen()) {
+    if (dialog.open) dialog.close();
+    dialog.hidden = true;
+    dialog.setAttribute("data-state", "closed");
+    dialogRoot.setAttribute("data-state", "closed");
+  }
   const closeSettings = () => {
     const activeDialog = root.querySelector<HTMLDialogElement>("[data-lifecount-settings-dialog]");
     const activeDialogRoot = root.querySelector<HTMLElement>("[data-lifecount-settings-surface]");
@@ -1184,10 +1189,11 @@ function setupSettings(root: HTMLElement, config: LifeCountConfig, state: LifeCo
     dialog.style.setProperty("--lifecount-settings-top", `${Math.min(buttonRect.bottom + 8, Math.max(8, window.innerHeight - height - 8))}px`);
     dialog.style.setProperty("--lifecount-settings-right", `${Math.max(8, window.innerWidth - buttonRect.right)}px`);
   };
-  button.addEventListener("click", () => {
-    if (!dialogController.getOpen()) dialogController.open();
+  dialogController.subscribe("openChange", (open) => {
+    if (!open) return;
     birthday.value = state.ledger.profile.birthday;
     displayAge.value = state.ledger.profile.displayAge ? String(state.ledger.profile.displayAge) : "";
+    syncCossDatePickers(root, state.locale);
     requestAnimationFrame(positionDialog);
   });
   closeButton?.addEventListener("click", closeSettings, { capture: true });
@@ -1198,6 +1204,8 @@ function setupSettings(root: HTMLElement, config: LifeCountConfig, state: LifeCo
   window.addEventListener("resize", positionDialog);
   window.addEventListener("wheel", (event) => {
     if (!dialog.open) return;
+    const target = event.target as Element | null;
+    if (target?.closest(".coss-calendar-popover")) return;
     const rect = dialog.getBoundingClientRect();
     if (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) return;
     event.preventDefault();
@@ -1249,7 +1257,7 @@ function applyTheme(theme: "light" | "dark", renderPage: () => void) {
   document.documentElement.classList.toggle("dark", isDark);
   document
     .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    ?.setAttribute("content", isDark ? "#050505" : "#ffffff");
+    ?.setAttribute("content", isDark ? "#0c0c0e" : "#ffffff");
   renderPage();
 }
 
@@ -2251,22 +2259,37 @@ function setupCellPopover(
 
   let hideTimer: number | undefined;
   let showTimer: number | undefined;
+  const isPinned = () => popover.dataset.pinned === "true" && !popover.hidden;
+  const setPinned = (value: boolean) => {
+    if (value) popover.dataset.pinned = "true";
+    else popover.removeAttribute("data-pinned");
+  };
   const clearHideTimer = () => {
     if (hideTimer !== undefined) window.clearTimeout(hideTimer);
   };
   const clearShowTimer = () => {
     if (showTimer !== undefined) window.clearTimeout(showTimer);
   };
+  const closePopover = () => {
+    clearHideTimer();
+    clearShowTimer();
+    setPinned(false);
+    popover.hidden = true;
+  };
   const scheduleHide = () => {
+    if (isPinned()) return;
     clearHideTimer();
     clearShowTimer();
     hideTimer = window.setTimeout(() => {
-      popover.hidden = true;
+      if (!isPinned()) popover.hidden = true;
     }, 160);
   };
   const scheduleShow = (index: number, targetRect: DOMRect) => {
+    if (isPinned()) return;
     clearShowTimer();
-    showTimer = window.setTimeout(() => show(index, targetRect), 70);
+    showTimer = window.setTimeout(() => {
+      if (!isPinned()) show(index, targetRect, false);
+    }, 70);
   };
   popover.onmouseenter = () => {
     clearHideTimer();
@@ -2275,6 +2298,22 @@ function setupCellPopover(
   popover.onmouseleave = scheduleHide;
   container.onmouseenter = clearHideTimer;
   container.onmouseleave = scheduleHide;
+  if (popover.dataset.dismissBound !== "true") {
+    popover.dataset.dismissBound = "true";
+    document.addEventListener("pointerdown", (event) => {
+      if (popover.hidden || popover.dataset.pinned !== "true") return;
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (popover.contains(target) || map.contains(target)) return;
+      popover.removeAttribute("data-pinned");
+      popover.hidden = true;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || popover.hidden) return;
+      popover.removeAttribute("data-pinned");
+      popover.hidden = true;
+    });
+  }
 
   const birthday = cells[0].start;
   const country = lifeCountryAnnotations[countryId];
@@ -2361,10 +2400,15 @@ function setupCellPopover(
     return `${startText}-${endText}`;
   };
 
-  const show = (index: number, targetRect: DOMRect) => {
+  const show = (index: number, targetRect: DOMRect, shouldPin = false) => {
     const cell = cells[index];
     if (!cell) return;
     clearHideTimer();
+    if (shouldPin) {
+      setPinned(true);
+    } else if (!isPinned()) {
+      setPinned(false);
+    }
     const status = cellStatus(cell, today);
     const stage = dominantStage(cell, stages);
     const startAge = ageAt(birthday, cell.start);
@@ -2421,12 +2465,28 @@ function setupCellPopover(
       popover.append(eventSection);
     }
 
+    const positionPopoverAtTarget = () => {
+      const stageRect = container.getBoundingClientRect();
+      const gap = 4;
+      const maxLeft = Math.max(8, container.clientWidth - popover.offsetWidth - 8);
+      let left = targetRect.right - stageRect.left + gap;
+      if (left + popover.offsetWidth > container.clientWidth - 8) {
+        left = targetRect.left - stageRect.left - popover.offsetWidth - gap;
+      }
+      left = Math.max(8, Math.min(maxLeft, left));
+      const maxTop = Math.max(8, container.clientHeight - popover.offsetHeight - 8);
+      const top = Math.max(8, Math.min(maxTop, targetRect.top - stageRect.top));
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    };
+
     if (state.ledger.activeView === "me") {
       const personalSection = document.createElement("div");
       personalSection.className = "lifecount-cell-popover-events lifecount-personal-popover-events";
       const personalStage = stage ? state.ledger.stages.find((item) => item.id === stage.id) : null;
       const stageAction = document.createElement("div");
       stageAction.className = "lifecount-stage-actions";
+      const inlineFormHost = document.createElement("div");
       const configureActionButton = (button: HTMLButtonElement, icon: string, zhLabel: string, enLabel: string) => {
         const label = locale === "en" ? enLabel : zhLabel;
         button.className = "lifecount-secondary-action";
@@ -2439,6 +2499,248 @@ function setupCellPopover(
         image.setAttribute("aria-hidden", "true");
         button.append(image, text(label));
       };
+      const showInlineError = (message: string) => {
+        inlineFormHost.replaceChildren();
+        const err = document.createElement("p");
+        err.className = "lifecount-cell-form-error";
+        err.setAttribute("role", "alert");
+        err.textContent = message;
+        inlineFormHost.append(err);
+        positionPopoverAtTarget();
+      };
+      const renderInlineStageForm = () => {
+        setPinned(true);
+        inlineFormHost.replaceChildren();
+        const form = document.createElement("form");
+        form.className = "lifecount-cell-form";
+        form.noValidate = true;
+
+        const formTitle = document.createElement("p");
+        formTitle.className = "lifecount-cell-form-title";
+        formTitle.textContent = personalStage
+          ? (locale === "en" ? "Edit stage" : "编辑阶段")
+          : (locale === "en" ? "Add stage" : "添加阶段");
+
+        const titleField = document.createElement("label");
+        titleField.className = "lifecount-cell-form-field";
+        const titleLabel = document.createElement("span");
+        titleLabel.textContent = locale === "en" ? "Stage name" : "阶段名称";
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.value = personalStage ? localizedPersonalStageTitle(personalStage, messages) : "";
+        titleInput.placeholder = locale === "en" ? "e.g. University, Startup" : "例如：大学、创业";
+        titleField.append(titleLabel, titleInput);
+
+        const dateGrid = document.createElement("div");
+        dateGrid.className = "lifecount-cell-form-dates";
+        const startField = document.createElement("label");
+        startField.className = "lifecount-cell-form-field";
+        const startLabel = document.createElement("span");
+        startLabel.textContent = locale === "en" ? "Start" : "开始日期";
+        const startInput = document.createElement("input");
+        startInput.type = "date";
+        startInput.value = personalStage ? personalStage.startDate : cell.start;
+        startField.append(startLabel, startInput);
+
+        const endField = document.createElement("label");
+        endField.className = "lifecount-cell-form-field";
+        const endLabel = document.createElement("span");
+        endLabel.textContent = locale === "en" ? "End (optional)" : "结束日期（可选）";
+        const endInput = document.createElement("input");
+        endInput.type = "date";
+        endInput.value = personalStage?.endDate ?? "";
+        endField.append(endLabel, endInput);
+        dateGrid.append(startField, endField);
+
+        let selectedColor: LifeColor = personalStage?.color ?? "blue";
+        const colorField = document.createElement("div");
+        colorField.className = "lifecount-cell-form-field";
+        const colorLabel = document.createElement("span");
+        colorLabel.textContent = locale === "en" ? "Color" : "主题色";
+        const swatches = document.createElement("div");
+        swatches.className = "lifecount-cell-swatches";
+        swatches.setAttribute("role", "group");
+        swatches.setAttribute("aria-label", colorLabel.textContent);
+        const swatchButtons = PERSONAL_COLORS.map((color) => {
+          const swatch = document.createElement("button");
+          swatch.type = "button";
+          swatch.className = "lifecount-cell-swatch";
+          swatch.style.background = COLOR_VARIABLES[color];
+          swatch.setAttribute("aria-label", color);
+          swatch.setAttribute("aria-pressed", String(color === selectedColor));
+          swatch.addEventListener("click", () => {
+            selectedColor = color;
+            swatchButtons.forEach((btn, idx) => {
+              btn.setAttribute("aria-pressed", String(PERSONAL_COLORS[idx] === selectedColor));
+            });
+          });
+          swatches.append(swatch);
+          return swatch;
+        });
+        colorField.append(colorLabel, swatches);
+
+        const errEl = document.createElement("p");
+        errEl.className = "lifecount-cell-form-error";
+        errEl.setAttribute("role", "alert");
+        errEl.hidden = true;
+
+        const actions = document.createElement("div");
+        actions.className = "lifecount-cell-form-actions";
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "lifecount-cell-form-btn";
+        cancelBtn.textContent = locale === "en" ? "Cancel" : "取消";
+        cancelBtn.addEventListener("click", () => {
+          inlineFormHost.replaceChildren();
+          positionPopoverAtTarget();
+        });
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "submit";
+        saveBtn.className = "lifecount-cell-form-btn is-primary";
+        saveBtn.textContent = personalStage
+          ? (locale === "en" ? "Save" : "保存")
+          : (locale === "en" ? "Add" : "添加");
+        actions.append(cancelBtn, saveBtn);
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const title = titleInput.value.trim();
+          const startDate = startInput.value.trim();
+          const endDate = endInput.value.trim() || null;
+          if (!title || !startDate) {
+            errEl.textContent = locale === "en" ? "Enter a stage name and start date." : "请填写阶段名称与开始日期。";
+            errEl.hidden = false;
+            return;
+          }
+          const nextStage: PersonalStage = personalStage
+            ? { ...personalStage, title, startDate, endDate, color: selectedColor, ongoing: endDate === null }
+            : { id: nextPersonalId("stage"), title, startDate, endDate, color: selectedColor, ongoing: endDate === null };
+          const nextStages = personalStage
+            ? state.ledger.stages.map((item) => item.id === personalStage.id ? nextStage : item)
+            : [...state.ledger.stages, nextStage];
+          const result = validatePersonalStages(nextStages);
+          if (!result.ok) {
+            errEl.textContent = locale === "en"
+              ? "The stage overlaps another stage or has invalid dates."
+              : "该阶段与已有阶段重叠，或起止日期无效。";
+            errEl.hidden = false;
+            return;
+          }
+          state.ledger.stages = result.stages;
+          persistPersonalLedger(window.localStorage, state.ledger);
+          closePopover();
+          root.dispatchEvent(new CustomEvent("lifecount:refresh"));
+        });
+
+        form.append(formTitle, titleField, dateGrid, colorField, errEl, actions);
+        inlineFormHost.append(form);
+        positionPopoverAtTarget();
+        titleInput.focus();
+      };
+
+      const renderInlineEventForm = () => {
+        setPinned(true);
+        inlineFormHost.replaceChildren();
+        const form = document.createElement("form");
+        form.className = "lifecount-cell-form";
+        form.noValidate = true;
+
+        const formTitle = document.createElement("p");
+        formTitle.className = "lifecount-cell-form-title";
+        formTitle.textContent = locale === "en" ? "Add record" : "添加记录";
+
+        const titleField = document.createElement("label");
+        titleField.className = "lifecount-cell-form-field";
+        const titleLabel = document.createElement("span");
+        titleLabel.textContent = locale === "en" ? "Event title" : "事件名称";
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.placeholder = locale === "en" ? "e.g. Graduation, First home" : "例如：毕业、重要决定";
+        titleField.append(titleLabel, titleInput);
+
+        const metaGrid = document.createElement("div");
+        metaGrid.className = "lifecount-cell-form-dates";
+        const dateField = document.createElement("label");
+        dateField.className = "lifecount-cell-form-field";
+        const dateLabel = document.createElement("span");
+        dateLabel.textContent = locale === "en" ? "Date" : "发生日期";
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.value = cell.start;
+        dateField.append(dateLabel, dateInput);
+
+        const kindField = document.createElement("label");
+        kindField.className = "lifecount-cell-form-field";
+        const kindLabel = document.createElement("span");
+        kindLabel.textContent = locale === "en" ? "Kind" : "类型";
+        const kindSelect = document.createElement("select");
+        const kinds: Array<[PersonalEvent["kind"], string, string]> = [
+          ["memory", "回忆", "Memory"],
+          ["turning-point", "转折", "Turning point"],
+          ["goal", "目标锚点", "Goal"]
+        ];
+        kinds.forEach(([value, zh, en]) => {
+          const opt = document.createElement("option");
+          opt.value = value;
+          opt.textContent = locale === "en" ? en : zh;
+          kindSelect.append(opt);
+        });
+        kindSelect.value = cell.start > today ? "goal" : "memory";
+        kindField.append(kindLabel, kindSelect);
+        metaGrid.append(dateField, kindField);
+
+        const errEl = document.createElement("p");
+        errEl.className = "lifecount-cell-form-error";
+        errEl.setAttribute("role", "alert");
+        errEl.hidden = true;
+
+        const actions = document.createElement("div");
+        actions.className = "lifecount-cell-form-actions";
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "lifecount-cell-form-btn";
+        cancelBtn.textContent = locale === "en" ? "Cancel" : "取消";
+        cancelBtn.addEventListener("click", () => {
+          inlineFormHost.replaceChildren();
+          positionPopoverAtTarget();
+        });
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "submit";
+        saveBtn.className = "lifecount-cell-form-btn is-primary";
+        saveBtn.textContent = locale === "en" ? "Save" : "保存";
+        actions.append(cancelBtn, saveBtn);
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const title = titleInput.value.trim();
+          const date = dateInput.value.trim() || cell.start;
+          if (!title) {
+            errEl.textContent = locale === "en" ? "Please enter an event title." : "请填写事件名称。";
+            errEl.hidden = false;
+            return;
+          }
+          const kind = (kindSelect.value as PersonalEvent["kind"]) || "memory";
+          state.ledger.events.push({
+            id: nextPersonalId("event"),
+            title,
+            note: "",
+            date,
+            kind,
+            color: randomPersonalEventColor(),
+            statusPoint: null,
+            showInRail: false
+          });
+          persistPersonalLedger(window.localStorage, state.ledger);
+          closePopover();
+          root.dispatchEvent(new CustomEvent("lifecount:refresh"));
+        });
+
+        form.append(formTitle, titleField, metaGrid, errEl, actions);
+        inlineFormHost.append(form);
+        positionPopoverAtTarget();
+        titleInput.focus();
+      };
+
       const stageButton = document.createElement("button");
       stageButton.type = "button";
       configureActionButton(
@@ -2447,34 +2749,7 @@ function setupCellPopover(
         personalStage ? "编辑阶段" : "添加阶段",
         personalStage ? "Edit stage" : "Add stage"
       );
-      stageButton.addEventListener("click", () => {
-        if (personalStage) {
-          const title = window.prompt(locale === "en" ? "Stage name" : "阶段名称", localizedPersonalStageTitle(personalStage, messages))?.trim();
-          if (!title) return;
-          const startDate = window.prompt(locale === "en" ? "Start date YYYY-MM-DD" : "开始日期 YYYY-MM-DD", personalStage.startDate);
-          if (!startDate) return;
-          const endDateInput = window.prompt(locale === "en" ? "End date, leave empty for ongoing" : "结束日期，留空表示进行中", personalStage.endDate ?? "");
-          const updated = { ...personalStage, title, startDate, endDate: endDateInput?.trim() || null, color: promptPersonalColor(locale, personalStage.color), ongoing: !endDateInput?.trim() };
-          const result = validatePersonalStages(state.ledger.stages.map((item) => item.id === personalStage.id ? updated : item));
-          if (!result.ok) {
-            window.alert(locale === "en" ? "The stage overlaps another stage." : "这个阶段与已有阶段重叠。");
-            return;
-          }
-          state.ledger.stages = result.stages;
-        } else {
-          const title = window.prompt(locale === "en" ? "Stage name" : "阶段名称", locale === "en" ? "New stage" : "新阶段")?.trim();
-          if (!title) return;
-          const next: PersonalStage = { id: nextPersonalId("stage"), title, startDate: cell.start, endDate: null, color: "blue", ongoing: true };
-          const result = validatePersonalStages([...state.ledger.stages, next]);
-          if (!result.ok) {
-            window.alert(locale === "en" ? "The stage overlaps another stage." : "这个阶段与已有阶段重叠。");
-            return;
-          }
-          state.ledger.stages = result.stages;
-        }
-        persistPersonalLedger(window.localStorage, state.ledger);
-        root.dispatchEvent(new CustomEvent("lifecount:refresh"));
-      });
+      stageButton.addEventListener("click", renderInlineStageForm);
       stageAction.append(stageButton);
       if (personalStage) {
         const splitButton = document.createElement("button");
@@ -2483,11 +2758,14 @@ function setupCellPopover(
         splitButton.addEventListener("click", () => {
           const split = splitPersonalStage(personalStage, cell.start);
           if (!split) {
-            window.alert(locale === "en" ? "This cell cannot split the stage." : "这个格子不能切分当前阶段。");
+            showInlineError(
+              locale === "en" ? "This cell cannot split the current stage." : "这个格子不能切分当前阶段。"
+            );
             return;
           }
           state.ledger.stages = state.ledger.stages.flatMap((item) => item.id === personalStage.id ? [...split] : [item]);
           persistPersonalLedger(window.localStorage, state.ledger);
+          closePopover();
           root.dispatchEvent(new CustomEvent("lifecount:refresh"));
         });
         stageAction.append(splitButton);
@@ -2505,57 +2783,27 @@ function setupCellPopover(
       const addButton = document.createElement("button");
       addButton.type = "button";
       configureActionButton(addButton, "plus", "添加记录", "Add record");
-      addButton.addEventListener("click", () => {
-        const title = window.prompt(locale === "en" ? "Event title" : "事件标题", "")?.trim();
-        if (!title) return;
-        const date = window.prompt(locale === "en" ? "Exact date YYYY-MM-DD" : "精确日期 YYYY-MM-DD", cell.start) || cell.start;
-        const kindInput = window.prompt(locale === "en" ? "Kind: memory, turning-point, or goal" : "类型：回忆、转折或目标锚点", date > today ? "goal" : "memory");
-        const kind = kindInput === "turning-point" || kindInput === "转折"
-          ? "turning-point"
-          : kindInput === "goal" || kindInput === "目标锚点"
-            ? "goal"
-            : "memory";
-        state.ledger.events.push({
-          id: nextPersonalId("event"),
-          title,
-          note: "",
-          date,
-          kind,
-          color: randomPersonalEventColor(),
-          statusPoint: null,
-          showInRail: false
-        });
-        persistPersonalLedger(window.localStorage, state.ledger);
-        root.dispatchEvent(new CustomEvent("lifecount:refresh"));
-      });
+      addButton.addEventListener("click", renderInlineEventForm);
       stageAction.append(addButton);
       personalSection.prepend(stageAction);
+      personalSection.append(inlineFormHost);
       popover.append(personalSection);
     }
 
     popover.hidden = false;
-    const stageRect = container.getBoundingClientRect();
-    const gap = 4;
-    const maxLeft = Math.max(8, container.clientWidth - popover.offsetWidth - 8);
-    let left = targetRect.right - stageRect.left + gap;
-    if (left + popover.offsetWidth > container.clientWidth - 8) {
-      left = targetRect.left - stageRect.left - popover.offsetWidth - gap;
-    }
-    left = Math.max(8, Math.min(maxLeft, left));
-    const maxTop = Math.max(8, container.clientHeight - popover.offsetHeight - 8);
-    const top = Math.max(8, Math.min(maxTop, targetRect.top - stageRect.top));
-    popover.style.left = `${left}px`;
-    popover.style.top = `${top}px`;
+    positionPopoverAtTarget();
   };
 
   if (unit === "month" || unit === "year") {
     map.querySelectorAll<HTMLButtonElement>(".lifecount-cell").forEach((button) => {
       const index = Number(button.dataset.index);
       button.onmouseenter = () => scheduleShow(index, button.getBoundingClientRect());
-      button.onfocus = () => show(index, button.getBoundingClientRect());
+      button.onfocus = () => {
+        if (!isPinned()) show(index, button.getBoundingClientRect(), false);
+      };
       button.onblur = scheduleHide;
       button.onclick = () => {
-        show(index, button.getBoundingClientRect());
+        show(index, button.getBoundingClientRect(), true);
         dispatchGridRipple(map, index);
       };
     });
@@ -2602,10 +2850,11 @@ function setupCellPopover(
       rect.top + row * (cellSize + gap),
       cellSize,
       cellSize
-    ));
+    ), true);
     dispatchGridRipple(map, index);
   };
   map.onfocus = () => {
+    if (isPinned()) return;
     const index = Number(map.dataset.activeCell ?? 0);
     const rect = canvas.getBoundingClientRect();
     const column = index % columns;
@@ -2615,7 +2864,7 @@ function setupCellPopover(
       rect.top + row * (cellSize + gap),
       cellSize,
       cellSize
-    ));
+    ), false);
   };
 }
 
@@ -3160,6 +3409,22 @@ function render(
         elapsedPercentage
       )
   );
+  const scaleNode = root.querySelector<HTMLElement>("[data-lifecount-scale]");
+  if (scaleNode) {
+    const visualActiveForScale = !state.biographyId && !(personalView && !profileReady) && state.visualMode !== "grid";
+    const horizonEnd = anniversary(birthday, displayAge * 12);
+    const scale = !biography?.deathDate && !(personalView && !profileReady)
+      ? remainingLifeScale(today, horizonEnd)
+      : { summers: 0, weekends: 0 };
+    const showScale = !visualActiveForScale && (scale.summers > 0 || scale.weekends > 0);
+    scaleNode.hidden = !showScale;
+    scaleNode.textContent = showScale
+      ? messages.summaryLifeScale(
+        scale.summers.toLocaleString(state.locale),
+        scale.weekends.toLocaleString(state.locale)
+      )
+      : "";
+  }
   renderStaticCopy(root, messages);
   const personalCopy = state.locale === "en"
     ? {
@@ -3370,11 +3635,20 @@ function render(
         ? messages.units[optionUnit].one.charAt(0).toUpperCase() + messages.units[optionUnit].one.slice(1)
         : messages.units[optionUnit].short;
     });
+    root.querySelectorAll<HTMLButtonElement>("[data-lifecount-unit-option]").forEach((segmentButton) => {
+      const optionUnit = validUnit(segmentButton.dataset.lifecountUnitOption ?? null, config.defaultUnit);
+      segmentButton.textContent = messages.units[optionUnit].short;
+      segmentButton.setAttribute("aria-pressed", String(optionUnit === unit));
+      segmentButton.setAttribute("aria-label", messages.views[optionUnit]);
+      segmentButton.title = messages.views[optionUnit];
+      segmentButton.disabled = visualActive;
+    });
   }
 
   syncCustomSelectMenus(root);
   syncCossDatePickers(root, state.locale);
   prepareMapStageLayout(root);
+  delete document.documentElement.dataset.lifecountPreOnboarding;
   const onboardingSection = root.querySelector<HTMLElement>("[data-lifecount-onboarding]");
   const mapShell = root.querySelector<HTMLElement>(".lifecount-map-shell");
   if (personalView && !profileReady) {
@@ -3599,6 +3873,15 @@ export function initLifeCount() {
     updateUrl({ unit: state.unit });
     persistPersonalLedger(window.localStorage, state.ledger);
     renderPage();
+  });
+  root.querySelectorAll<HTMLButtonElement>("[data-lifecount-unit-option]").forEach((segmentButton) => {
+    segmentButton.addEventListener("click", () => {
+      const select = root.querySelector<HTMLSelectElement>("[data-lifecount-unit-select]");
+      const nextUnit = segmentButton.dataset.lifecountUnitOption;
+      if (!select || select.disabled || !nextUnit || select.value === nextUnit) return;
+      select.value = nextUnit;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   });
 
   let resizeFrame = 0;

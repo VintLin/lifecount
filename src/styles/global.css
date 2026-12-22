@@ -69,17 +69,17 @@
 }
 
 html.dark {
-  --bg: #050505;
-  --bg-rgb: 5 5 5;
-  --surface: #111113;
-  --surface-subtle: #18181b;
-  --panel: rgba(17, 17, 19, 0.72);
-  --panel-strong: rgba(14, 14, 16, 0.94);
+  --bg: #0c0c0e;
+  --bg-rgb: 12 12 14;
+  --surface: #141417;
+  --surface-subtle: #1c1c20;
+  --panel: rgba(20, 20, 23, 0.78);
+  --panel-strong: rgba(18, 18, 21, 0.95);
 
-  --ink: #f4f4f5;
-  --body: #a1a1aa;
-  --muted: #71717a;
-  --subtle: #52525b;
+  --ink: #f4f4f2;
+  --body: #a8a8b0;
+  --muted: #7c7c85;
+  --subtle: #56565f;
 
   --fg-strong: var(--ink);
   --fg: var(--body);
@@ -92,7 +92,7 @@ html.dark {
   --border-strong: var(--line-strong);
 
   --header-control-bg: var(--surface-subtle);
-  --header-control-hover-bg: #27272a;
+  --header-control-hover-bg: #26262b;
   --header-control-fg: var(--body);
   --header-control-hover-fg: var(--ink);
 
@@ -179,6 +179,29 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
   outline-offset: 2px;
+}
+
+.skip-to-main {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 140ms ease;
+}
+
+.skip-to-main:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 ::selection {
