@@ -402,9 +402,9 @@ function cellBorderColor(
   }
   if (neutralFuture || status === "future") {
     if (neutralFuture || !stageColor) {
-      return "color-mix(in srgb, var(--fg-muted) 42%, transparent)";
+      return "color-mix(in srgb, var(--fg-muted) 26%, transparent)";
     }
-    return `color-mix(in srgb, ${stageColor} 68%, var(--fg-muted))`;
+    return `color-mix(in srgb, ${stageColor} 48%, var(--fg-muted))`;
   }
   return "color-mix(in srgb, var(--fg-strong) 14%, transparent)";
 }
@@ -1079,6 +1079,35 @@ function renderPersonalEventList(
     row.append(dot, copy, actions);
     list.append(row);
   }
+}
+
+function personalEventMarkerByCell(cells: LifeCell[], events: PersonalEvent[], today: string) {
+  const markers = new Map<number, "past" | "goal">();
+  if (!cells.length || !events.length) return markers;
+  for (const event of events) {
+    let lo = 0;
+    let hi = cells.length - 1;
+    let match = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const cell = cells[mid];
+      if (event.date < cell.start) {
+        hi = mid - 1;
+      } else if (event.date > cell.end) {
+        lo = mid + 1;
+      } else {
+        match = mid;
+        break;
+      }
+    }
+    if (match < 0) continue;
+    const marker: "past" | "goal" = event.kind === "goal" || event.date > today ? "goal" : "past";
+    // Past/current solid dot takes visual precedence if both share one cell.
+    if (markers.get(match) !== "past") {
+      markers.set(match, marker);
+    }
+  }
+  return markers;
 }
 
 function personalEventsInCell(ledger: PersonalLedger, cell: LifeCell) {
@@ -1900,6 +1929,9 @@ function renderDomGrid(
   const compareDate = biography && state.ledger.biographyCompareAge && state.ledger.profile.birthday
     ? anniversary(state.ledger.profile.birthday, ageAt(state.ledger.profile.birthday, localDay()) * 12)
     : null;
+  const eventMarkers = state.ledger.activeView === "me" && !biography
+    ? personalEventMarkerByCell(cells, state.ledger.events, today)
+    : new Map<number, "past" | "goal">();
   cells.forEach((cell, index) => {
     const key = cellColorKey(cell, stages, today);
     const status = cellStatus(cell, today);
@@ -1925,6 +1957,8 @@ function renderDomGrid(
       "--cell-border-color",
       cellBorderColor(key, status, neutralBiographyCell)
     );
+    const eventMarker = eventMarkers.get(index);
+    if (eventMarker) button.dataset.hasEvent = eventMarker;
     if (compareDate && cell.start <= compareDate && compareDate <= cell.end) button.dataset.biographyCompareAge = "true";
     map.append(button);
     buttons.push(button);
@@ -2012,6 +2046,9 @@ function renderCanvas(
   const compareDate = biography && state.ledger.biographyCompareAge && state.ledger.profile.birthday
     ? anniversary(state.ledger.profile.birthday, ageAt(state.ledger.profile.birthday, localDay()) * 12)
     : null;
+  const eventMarkers = state.ledger.activeView === "me" && !biography
+    ? personalEventMarkerByCell(cells, state.ledger.events, today)
+    : new Map<number, "past" | "goal">();
   map.dataset.columns = String(columns);
   map.dataset.cellSize = cell.toFixed(2);
   map.dataset.gap = String(gap);
@@ -2103,6 +2140,17 @@ function renderCanvas(
       context.stroke();
       if (status === "current") {
         context.save();
+        context.strokeStyle = resolveColor("color-mix(in srgb, var(--lifecount-current) 42%, transparent)");
+        context.lineWidth = Math.max(1, finalSize * 0.14);
+        context.beginPath();
+        context.roundRect(
+          finalX - 0.75,
+          finalY - 0.75,
+          finalSize + 1.5,
+          finalSize + 1.5,
+          cellRadius(finalSize) + 0.75
+        );
+        context.stroke();
         context.beginPath();
         context.roundRect(
           finalX + 0.5,
@@ -2112,12 +2160,38 @@ function renderCanvas(
           Math.max(0.5, cellRadius(finalSize) - 0.5)
         );
         context.clip();
-        context.strokeStyle = resolveColor("color-mix(in srgb, white 28%, transparent)");
+        context.strokeStyle = resolveColor("color-mix(in srgb, white 32%, transparent)");
         context.lineWidth = Math.max(0.5, finalSize * 0.08);
         context.beginPath();
         context.moveTo(finalX + cellRadius(finalSize), finalY + context.lineWidth / 2);
         context.lineTo(finalX + finalSize - cellRadius(finalSize), finalY + context.lineWidth / 2);
         context.stroke();
+        context.restore();
+      }
+      const eventMarker = eventMarkers.get(index);
+      if (eventMarker) {
+        const cx = finalX + finalSize / 2;
+        const cy = finalY + finalSize / 2;
+        const dotRadius = Math.max(1.3, finalSize * 0.19);
+        context.save();
+        if (eventMarker === "past") {
+          context.fillStyle = resolveColor("var(--bg)");
+          context.beginPath();
+          context.arc(cx, cy, dotRadius + 0.8, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = resolveColor("var(--ink)");
+          context.beginPath();
+          context.arc(cx, cy, dotRadius, 0, Math.PI * 2);
+          context.fill();
+        } else {
+          context.fillStyle = resolveColor("var(--bg)");
+          context.strokeStyle = resolveColor("var(--ink)");
+          context.lineWidth = Math.max(0.9, finalSize * 0.1);
+          context.beginPath();
+          context.arc(cx, cy, dotRadius, 0, Math.PI * 2);
+          context.fill();
+          context.stroke();
+        }
         context.restore();
       }
       if (compareDate && cellData.start <= compareDate && compareDate <= cellData.end) {
